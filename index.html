@@ -130,6 +130,9 @@
       backdrop-filter: blur(4px);
     }
   </style>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
 </head>
 <body class="text-slate-100 dark:text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- Confetti Overlay -->
@@ -1425,5 +1428,13 @@
       renderAll();
     })();
   </script>
+  <script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
 </body>
 </html>
