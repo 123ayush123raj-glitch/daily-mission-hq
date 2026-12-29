@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Mission HQ — Winter Arc</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0f19',
+            surface: '#111827',
+            borderline: '#1f2937',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --border-color: #1f2937;
+    }
+
+    html:not(.dark) {
+      --bg-primary: #f3f6fa;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --border-color: #e2e8f0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(at 10% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 90% 10%, rgba(6, 182, 212, 0.08) 0px, transparent 50%);
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    html:not(.dark) body {
+      background-image:
+        radial-gradient(at 10% 0%, rgba(16, 185, 129, 0.07) 0px, transparent 45%),
+        radial-gradient(at 90% 10%, rgba(6, 182, 212, 0.07) 0px, transparent 45%);
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth Check Animation */
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-check {
+      animation: checkPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Task Fade-in */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-enter {
+      animation: slideIn 0.22s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Hide scrollbar for category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Modal backdrop transition */
+    .modal-backdrop {
+      background: rgba(3, 7, 18, 0.65);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="text-slate-100 dark:text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Container -->
+  <main class="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8 text-slate-900 dark:text-slate-100">
+
+    <!-- Top Dashboard Header -->
+    <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-lg shadow-emerald-500/20 text-white">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Daily Mission HQ</h1>
+          <span class="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+            <span class="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse"></span>
+            Winter Arc
+          </span>
+        </div>
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span id="live-date">Loading date...</span>
+          <span class="hidden sm:inline text-slate-300 dark:text-slate-700">•</span>
+          <span id="live-clock" class="font-mono tabular-nums text-emerald-600 dark:text-emerald-400 font-semibold">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- Header Utility Toggles -->
+      <div class="flex items-center gap-2">
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          aria-label="Toggle audio chime"
+          title="Toggle sound effects"
+          class="glass-card inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 hover:text-emerald-500 dark:text-slate-300 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+        >
+          <svg id="sound-on-icon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+          </svg>
+          <svg id="sound-off-icon" class="hidden h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+          </svg>
+        </button>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          aria-label="Toggle dark and light mode"
+          title="Switch theme"
+          class="glass-card inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 hover:text-cyan-500 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+        >
+          <svg id="theme-sun-icon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="theme-moon-icon" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary Stats Row (4 Cards) -->
+    <section class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <!-- Card 1: Completion Progress -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progress</span>
+          <span id="stat-ratio" class="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">0/0</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span id="stat-percent" class="font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">0%</span>
+        </div>
+        <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div id="stat-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500 ease-out"></div>
+        </div>
+      </div>
+
+      <!-- Card 2: Current Streak -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Streak</span>
+        <div class="mt-2 flex items-center gap-2">
+          <span id="stat-streak" class="font-mono text-2xl font-bold tabular-nums">0</span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">days</span>
+        </div>
+        <p class="mt-2 text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+          <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd" />
+          </svg>
+          Keep momentum
+        </p>
+      </div>
+
+      <!-- Card 3: Mission XP & Rank -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mission XP</span>
+          <span id="stat-rank" class="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Rookie</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span id="stat-xp" class="font-mono text-2xl font-bold text-cyan-600 dark:text-cyan-400 tabular-nums">0</span>
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">XP</span>
+        </div>
+        <p id="stat-next-rank" class="mt-2 text-[11px] text-slate-500 dark:text-slate-400 truncate">Next: Focused (150 XP)</p>
+      </div>
+
+      <!-- Card 4: Pending Remaining -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Remaining</span>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="stat-pending" class="font-mono text-2xl font-bold tabular-nums">0</span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">left</span>
+        </div>
+        <p id="stat-pending-msg" class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Stay locked in</p>
+      </div>
+    </section>
+
+    <!-- Compact 7-Day Activity Tracker Strip -->
+    <section class="glass-card mb-6 rounded-2xl px-4 py-3.5">
+      <div class="mb-2.5 flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">7-Day Execution Log</span>
+        <span id="today-status-pill" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Today active</span>
+      </div>
+      <div id="activity-strip" class="grid grid-cols-7 gap-2"></div>
+    </section>
+
+    <!-- Write New Mission Panel -->
+    <section class="glass-card mb-6 rounded-2xl p-4 sm:p-5">
+      <form id="add-mission-form" class="space-y-3" novalidate>
+        <div class="flex flex-col gap-2.5 sm:flex-row">
+          <div class="relative flex-1">
+            <input
+              id="mission-title-input"
+              type="text"
+              maxlength="120"
+              placeholder="Write a new daily mission..."
+              autocomplete="off"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder-slate-500 transition-all"
+            />
+          </div>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition-all cursor-pointer shrink-0"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Add Mission
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Optional Time Slot -->
+          <label class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300">
+            <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <input
+              id="mission-time-input"
+              type="time"
+              aria-label="Mission time slot"
+              class="bg-transparent font-mono text-xs focus:outline-none dark:[color-scheme:dark]"
+            />
+          </label>
+
+          <!-- Category Dropdown -->
+          <select
+            id="mission-category-input"
+            aria-label="Mission category"
+            class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200 cursor-pointer"
+          >
+            <option value="Routine">Routine</option>
+            <option value="Study">Study</option>
+            <option value="Fitness">Fitness</option>
+            <option value="Reading">Reading</option>
+            <option value="Trading">Trading</option>
+            <option value="Personal">Personal</option>
+          </select>
+
+          <!-- Priority Selector -->
+          <select
+            id="mission-priority-input"
+            aria-label="Mission priority"
+            class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200 cursor-pointer"
+          >
+            <option value="High">High Priority (30 XP)</option>
+            <option value="Normal" selected>Normal Priority (20 XP)</option>
+            <option value="Low">Low Priority (10 XP)</option>
+          </select>
+
+          <span id="form-error" class="hidden text-xs font-medium text-rose-500">Please enter a mission title first.</span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filters & Sort Toolbar -->
+    <section class="mb-4 space-y-3">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <!-- Status Filter Tabs -->
+        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/80 self-start">
+          <button data-status="all" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
+            All <span id="count-all" class="ml-1 font-mono text-[10px] opacity-80">0</span>
+          </button>
+          <button data-status="active" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
+            Active <span id="count-active" class="ml-1 font-mono text-[10px] opacity-80">0</span>
+          </button>
+          <button data-status="completed" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
+            Completed <span id="count-completed" class="ml-1 font-mono text-[10px] opacity-80">0</span>
+          </button>
+        </div>
+
+        <!-- Sort Toggle -->
+        <button
+          id="sort-toggle-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-cyan-500/40 hover:text-cyan-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5L7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5" />
+          </svg>
+          <span id="sort-label">Sort by Time</span>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="category-pills" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Task List Container -->
+    <section id="mission-list" class="space-y-2.5" aria-live="polite">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden glass-card rounded-2xl p-8 text-center my-4">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">No missions in this view</h3>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Add a new mission above or switch your filters.</p>
+    </div>
+
+    <!-- Utility Actions Toolbar -->
+    <section class="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5 dark:border-slate-800/80">
+      <button
+        id="btn-new-day"
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400 transition-colors cursor-pointer"
+      >
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+        New Day (Reset Ticks)
+      </button>
+
+      <button
+        id="btn-copy-checklist"
+        type="button"
+        class="glass-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+      >
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+        </svg>
+        Copy Checklist
+      </button>
+
+      <button
+        id="btn-clear-completed"
+        type="button"
+        class="glass-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400 transition-colors cursor-pointer"
+      >
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+        </svg>
+        Clear Completed
+      </button>
+
+      <button
+        id="btn-load-defaults"
+        type="button"
+        class="glass-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-emerald-600 dark:text-slate-300 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+      >
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+        </svg>
+        Load Default Routine
+      </button>
+    </section>
+
+    <!-- Collapsible Daily Focus Note / Quick Reflection Scratchpad -->
+    <section class="glass-card mt-6 rounded-2xl overflow-hidden">
+      <button
+        id="notes-toggle-btn"
+        type="button"
+        aria-expanded="true"
+        class="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-slate-500/5 transition-colors cursor-pointer"
+      >
+        <div class="flex items-center gap-2">
+          <svg class="h-4 w-4 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+          </svg>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Daily Focus Note / Quick Reflection</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="note-saved-badge" class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity">Saved</span>
+          <svg id="notes-chevron" class="h-4 w-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </div>
+      </button>
+      <div id="notes-body" class="border-t border-slate-200/80 p-4 dark:border-slate-800/80">
+        <textarea
+          id="daily-note-textarea"
+          rows="3"
+          placeholder="What is the ONE thing that makes today a win? Jot down notes, market insights, or quick reflections..."
+          class="w-full resize-y rounded-xl border border-slate-200 bg-white/80 p-3 text-sm text-slate-800 placeholder-slate-400 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder-slate-500"
+        ></textarea>
+      </div>
+    </section>
+
+    <footer class="mt-8 pb-4 text-center text-[11px] text-slate-400 dark:text-slate-500">
+      Daily Mission HQ • Stored locally in your browser via <span class="font-mono">localStorage</span> • Zero logins required
+    </footer>
+  </main>
+
+  <!-- Custom Confirmation Modal (Never uses native alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+      <p id="confirm-message" class="mt-2 text-sm text-slate-600 dark:text-slate-300">Are you sure you want to proceed?</p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="confirm-cancel-btn" type="button" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-accept-btn" type="button" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-400 cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300">
+    <div class="flex items-center gap-2 rounded-full border border-emerald-500/30 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md">
+      <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Action completed</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Constants & Storage Keys ----------
+      const STORAGE_KEYS = {
+        missions: 'dmhq_missions_v1',
+        history: 'dmhq_history_v1',
+        note: 'dmhq_note_v1',
+        streak: 'dmhq_streak_v1',
+        xp: 'dmhq_total_xp_v1',
+        theme: 'dmhq_theme_v1',
+        sound: 'dmhq_sound_v1',
+        sortMode: 'dmhq_sort_mode_v1',
+        initialized: 'dmhq_initialized_v1'
+      };
+
+      const CATEGORIES = ['All', 'Routine', 'Study', 'Fitness', 'Reading', 'Trading', 'Personal'];
+
+      const CATEGORY_STYLES = {
+        Routine:  'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/25',
+        Study:    'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/25',
+        Fitness:  'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
+        Reading:  'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25',
+        Trading:  'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/25',
+        Personal: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25'
+      };
+
+      const PRIORITY_CONFIG = {
+        High:   { xp: 30, dot: 'bg-rose-500', label: 'High', text: 'text-rose-600 dark:text-rose-400' },
+        Normal: { xp: 20, dot: 'bg-amber-400', label: 'Normal', text: 'text-amber-600 dark:text-amber-400' },
+        Low:    { xp: 10, dot: 'bg-slate-400', label: 'Low', text: 'text-slate-500 dark:text-slate-400' }
+      };
+
+      const RANKS = [
+        { name: 'Rookie', min: 0 },
+        { name: 'Focused', min: 150 },
+        { name: 'Commander', min: 450 },
+        { name: 'Apex', min: 1000 }
+      ];
+
+      const STARTER_MISSIONS = [
+        { time: '04:00', title: 'Wake up & hydrate', category: 'Routine', priority: 'High' },
+        { time: '04:30', title: 'Morning exercise session', category: 'Fitness', priority: 'High' },
+        { time: '05:20', title: 'Read The Psychology of Money (20 mins)', category: 'Reading', priority: 'Normal' },
+        { time: '05:40', title: 'Morning study sprint', category: 'Study', priority: 'High' },
+        { time: '07:00', title: 'Leave for school', category: 'Routine', priority: 'High' },
+        { time: '15:30', title: 'EOD trading study & chart analysis', category: 'Trading', priority: 'High' },
+        { time: '21:00', title: 'Sleep target / lights out', category: 'Routine', priority: 'Normal' }
+      ];
+
+      // ---------- Defensive LocalStorage Helpers ----------
+      function safeGetJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw === null) return fallback;
+          return JSON.parse(raw);
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeSetJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.warn('localStorage write failed:', err);
+        }
+      }
+
+      function getDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function generateId() {
+        return 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // ---------- Application State ----------
+      let state = {
+        missions: [],
+        history: {}, // { 'YYYY-MM-DD': { done: number, total: number } }
+        note: '',
+        streak: 0,
+        totalXp: 0,
+        theme: 'dark',
+        soundEnabled: true,
+        sortMode: 'time', // 'time' | 'manual'
+        statusFilter: 'all', // 'all' | 'active' | 'completed'
+        categoryFilter: 'All',
+        editingId: null,
+        notesOpen: true
+      };
+
+      let audioCtx = null;
+      let pendingConfirmCallback = null;
+      let noteSaveTimeout = null;
+      let toastTimeout = null;
+
+      // ---------- Web Audio API Sound Engine ----------
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playCheckSound(isChecking) {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (isChecking) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.07);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      }
+
+      function playFanfareSound() {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const now = audioCtx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+          gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.075 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.075);
+          osc.stop(now + idx * 0.075 + 0.36);
+        });
+      }
+
+      // ---------- Canvas Confetti Engine ----------
+      function triggerConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#10b981', '#06b6d4', '#34d399', '#22d3ee', '#f59e0b', '#ffffff'];
+        const particles = Array.from({ length: 90 }, () => ({
+          x: canvas.width * (0.3 + Math.random() * 0.4),
+          y: canvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 14 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          gravity: 0.35,
+          opacity: 1
+        }));
+
+        let frame = 0;
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          particles.forEach(p => {
+            p.vy += p.gravity;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rotation += p.vRot;
+            p.opacity -= 0.011;
+            if (p.opacity > 0 && p.y < canvas.height + 20) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.opacity);
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.rotation * Math.PI) / 180);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+          frame++;
+          if (alive && frame < 140) {
+            requestAnimationFrame(animate);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      // ---------- Formatting Helpers ----------
+      function formatTime12Hour(time24) {
+        if (!time24 || !time24.includes(':')) return '';
+        const [hStr, mStr] = time24.split(':');
+        let h = parseInt(hStr, 10);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${mStr} ${ampm}`;
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // ---------- Initialization & Persistence ----------
+      function loadState() {
+        const isInit = safeGetJSON(STORAGE_KEYS.initialized, false);
+        const storedMissions = safeGetJSON(STORAGE_KEYS.missions, null);
+
+        if (!isInit && !storedMissions) {
+          state.missions = STARTER_MISSIONS.map(m => ({
+            id: generateId(),
+            title: m.title,
+            time: m.time,
+            category: m.category,
+            priority: m.priority,
+            completed: false,
+            createdAt: Date.now()
+          }));
+          safeSetJSON(STORAGE_KEYS.initialized, true);
+          safeSetJSON(STORAGE_KEYS.missions, state.missions);
+        } else {
+          state.missions = Array.isArray(storedMissions) ? storedMissions : [];
+        }
+
+        state.history = safeGetJSON(STORAGE_KEYS.history, {});
+        state.note = safeGetJSON(STORAGE_KEYS.note, '');
+        state.streak = Number(safeGetJSON(STORAGE_KEYS.streak, 0)) || 0;
+        state.totalXp = Number(safeGetJSON(STORAGE_KEYS.xp, 0)) || 0;
+        state.theme = safeGetJSON(STORAGE_KEYS.theme, 'dark');
+        state.soundEnabled = safeGetJSON(STORAGE_KEYS.sound, true);
+        state.sortMode = safeGetJSON(STORAGE_KEYS.sortMode, 'time');
+
+        applyTheme();
+        updateSoundIcon();
+        document.getElementById('daily-note-textarea').value = state.note;
+        syncTodayHistory();
+      }
+
+      function saveMissions() {
+        safeSetJSON(STORAGE_KEYS.missions, state.missions);
+        syncTodayHistory();
+      }
+
+      function syncTodayHistory() {
+        const today = getDateKey();
+        const done = state.missions.filter(m => m.completed).length;
+        const total = state.missions.length;
+        state.history[today] = { done, total };
+        safeSetJSON(STORAGE_KEYS.history, state.history);
+        recalculateStreak();
+      }
+
+      function recalculateStreak() {
+        let streak = 0;
+        const cursor = new Date();
+        const todayKey = getDateKey(cursor);
+        const todayEntry = state.history[todayKey];
+
+        // If today has at least 1 completed task, count today; otherwise check starting from yesterday
+        if (!(todayEntry && todayEntry.done > 0)) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+
+        for (let i = 0; i < 365; i++) {
+          const key = getDateKey(cursor);
+          const entry = state.history[key];
+          if (entry && entry.done > 0) {
+            streak++;
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+        state.streak = streak;
+        safeSetJSON(STORAGE_KEYS.streak, streak);
+      }
+
+      // ---------- Theme & Audio UI ----------
+      function applyTheme() {
+        const html = document.documentElement;
+        const sun = document.getElementById('theme-sun-icon');
+        const moon = document.getElementById('theme-moon-icon');
+        if (state.theme === 'dark') {
+          html.classList.add('dark');
+          sun.classList.remove('hidden');
+          moon.classList.add('hidden');
+        } else {
+          html.classList.remove('dark');
+          sun.classList.add('hidden');
+          moon.classList.remove('hidden');
+        }
+      }
+
+      function updateSoundIcon() {
+        const on = document.getElementById('sound-on-icon');
+        const off = document.getElementById('sound-off-icon');
+        if (state.soundEnabled) {
+          on.classList.remove('hidden');
+          off.classList.add('hidden');
+        } else {
+          on.classList.add('hidden');
+          off.classList.remove('hidden');
+        }
+      }
+
+      // ---------- Live Date & Clock ----------
+      function updateClock() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+        const timeStr = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+        document.getElementById('live-date').textContent = dateStr;
+        document.getElementById('live-clock').textContent = timeStr;
+      }
+
+      // ---------- Toast & Confirm Modal ----------
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-4');
+        }, 2400);
+      }
+
+      function openConfirm(title, message, confirmLabel, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-accept-btn').textContent = confirmLabel || 'Confirm';
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        pendingConfirmCallback = null;
+      }
+
+      // ---------- Sorting & Filtering ----------
+      function getSortedMissions(list) {
+        const copy = [...list];
+        if (state.sortMode === 'time') {
+          copy.sort((a, b) => {
+            const hasA = Boolean(a.time);
+            const hasB = Boolean(b.time);
+            if (hasA && hasB) return a.time.localeCompare(b.time);
+            if (hasA && !hasB) return -1;
+            if (!hasA && hasB) return 1;
+            return 0;
+          });
+        }
+        return copy;
+      }
+
+      function getFilteredMissions() {
+        let list = getSortedMissions(state.missions);
+        if (state.statusFilter === 'active') {
+          list = list.filter(m => !m.completed);
+        } else if (state.statusFilter === 'completed') {
+          list = list.filter(m => m.completed);
+        }
+        if (state.categoryFilter !== 'All') {
+          list = list.filter(m => m.category === state.categoryFilter);
+        }
+        return list;
+      }
+
+      // ---------- Rendering ----------
+      function renderStats() {
+        const total = state.missions.length;
+        const done = state.missions.filter(m => m.completed).length;
+        const pending = total - done;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        document.getElementById('stat-ratio').textContent = `${done}/${total}`;
+        document.getElementById('stat-percent').textContent = `${pct}%`;
+        document.getElementById('stat-progress-bar').style.width = `${pct}%`;
+        document.getElementById('stat-streak').textContent = state.streak;
+        document.getElementById('stat-pending').textContent = pending;
+        document.getElementById('stat-pending-msg').textContent =
+          total === 0 ? 'Add a mission' : pending === 0 ? 'All missions cleared!' : 'Stay locked in';
+
+        // XP & Rank calculation
+        document.getElementById('stat-xp').textContent = state.totalXp;
+        let currentRank = RANKS[0];
+        let nextRank = null;
+        for (let i = 0; i < RANKS.length; i++) {
+          if (state.totalXp >= RANKS[i].min) {
+            currentRank = RANKS[i];
+            nextRank = RANKS[i + 1] || null;
+          }
+        }
+        document.getElementById('stat-rank').textContent = currentRank.name;
+        document.getElementById('stat-next-rank').textContent = nextRank
+          ? `Next: ${nextRank.name} (${nextRank.min} XP)`
+          : 'Max Rank Achieved';
+
+        // Filter badge counts
+        document.getElementById('count-all').textContent = total;
+        document.getElementById('count-active').textContent = pending;
+        document.getElementById('count-completed').textContent = done;
+
+        // Sort button label
+        document.getElementById('sort-label').textContent =
+          state.sortMode === 'time' ? 'Sort by Time' : 'Manual Order';
+      }
+
+      function renderActivityStrip() {
+        const container = document.getElementById('activity-strip');
+        container.innerHTML = '';
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          days.push(d);
+        }
+
+        const todayKey = getDateKey();
+        days.forEach(d => {
+          const key = getDateKey(d);
+          const dayLabel = d.toLocaleDateString('en-US', { weekday: 'short' });
+          const entry = state.history[key] || { done: 0, total: 0 };
+          const isToday = key === todayKey;
+          const pct = entry.total > 0 ? Math.round((entry.done / entry.total) * 100) : 0;
+
+          let dotClass = 'bg-slate-200 dark:bg-slate-800 border-transparent text-slate-400';
+          let inner = '';
+          if (entry.done > 0 && pct === 100) {
+            dotClass = 'bg-emerald-500 border-emerald-400 text-white shadow-sm shadow-emerald-500/30';
+            inner = `<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`;
+          } else if (entry.done > 0) {
+            dotClass = 'bg-cyan-500/20 border-cyan-500/50 text-cyan-600 dark:text-cyan-400';
+            inner = `<span class="font-mono text-[9px] font-bold">${entry.done}</span>`;
+          }
+
+          const cell = document.createElement('div');
+          cell.className = 'flex flex-col items-center gap-1.5';
+          cell.title = `${key}: ${entry.done}/${entry.total} completed (${pct}%)`;
+          cell.innerHTML = `
+            <span class="text-[10px] font-medium ${isToday ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400'}">${dayLabel}</span>
+            <div class="flex h-7 w-7 items-center justify-center rounded-lg border transition-all ${dotClass} ${isToday ? 'ring-2 ring-emerald-500/30 ring-offset-1 ring-offset-transparent' : ''}">
+              ${inner}
+            </div>
+          `;
+          container.appendChild(cell);
+        });
+      }
+
+      function renderFilterTabs() {
+        document.querySelectorAll('.status-tab').forEach(btn => {
+          const isActive = btn.dataset.status === state.statusFilter;
+          btn.className = isActive
+            ? 'status-tab rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white transition-all cursor-pointer'
+            : 'status-tab rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-all cursor-pointer';
+        });
+
+        const pillsEl = document.getElementById('category-pills');
+        pillsEl.innerHTML = '';
+        CATEGORIES.forEach(cat => {
+          const active = state.categoryFilter === cat;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = cat;
+          btn.className = active
+            ? 'shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer'
+            : 'shrink-0 rounded-full border border-slate-200 bg-white/70 px-3 py-1 text-xs font-medium text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400 dark:hover:text-slate-200 transition-colors cursor-pointer';
+          btn.addEventListener('click', () => {
+            state.categoryFilter = cat;
+            renderAll();
+          });
+          pillsEl.appendChild(btn);
+        });
+      }
+
+      function renderMissions() {
+        const listEl = document.getElementById('mission-list');
+        const emptyEl = document.getElementById('empty-state');
+        const visible = getFilteredMissions();
+
+        listEl.innerHTML = '';
+
+        if (visible.length === 0) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        visible.forEach((m, index) => {
+          const card = document.createElement('article');
+          const pCfg = PRIORITY_CONFIG[m.priority] || PRIORITY_CONFIG.Normal;
+          const catStyle = CATEGORY_STYLES[m.category] || CATEGORY_STYLES.Personal;
+
+          if (state.editingId === m.id) {
+            card.className = 'glass-card task-enter rounded-2xl p-4 border-cyan-500/40 ring-1 ring-cyan-500/20';
+            card.innerHTML = `
+              <div class="space-y-3">
+                <input
+                  id="edit-title-${m.id}"
+                  type="text"
+                  maxlength="120"
+                  value="${escapeHtml(m.title)}"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                />
+                <div class="flex flex-wrap items-center gap-2">
+                  <input
+                    id="edit-time-${m.id}"
+                    type="time"
+                    value="${m.time || ''}"
+                    class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:[color-scheme:dark]"
+                  />
+                  <select id="edit-cat-${m.id}" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    ${CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${c}" ${m.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                  <select id="edit-pri-${m.id}" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <option value="High" ${m.priority === 'High' ? 'selected' : ''}>High</option>
+                    <option value="Normal" ${m.priority === 'Normal' ? 'selected' : ''}>Normal</option>
+                    <option value="Low" ${m.priority === 'Low' ? 'selected' : ''}>Low</option>
+                  </select>
+                  <div class="ml-auto flex items-center gap-1.5">
+                    <button type="button" data-action="cancel-edit" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                    <button type="button" data-action="save-edit" data-id="${m.id}" class="rounded-lg bg-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-cyan-400 cursor-pointer">Save</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            listEl.appendChild(card);
+
+            const titleInput = card.querySelector(`#edit-title-${m.id}`);
+            setTimeout(() => titleInput.focus(), 10);
+            titleInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') saveEdit(m.id);
+              if (e.key === 'Escape') {
+                state.editingId = null;
+                renderMissions();
+              }
+            });
+            card.querySelector('[data-action="cancel-edit"]').addEventListener('click', () => {
+              state.editingId = null;
+              renderMissions();
+            });
+            card.querySelector('[data-action="save-edit"]').addEventListener('click', () => saveEdit(m.id));
+            return;
+          }
+
+          card.className = `glass-card task-enter group rounded-2xl p-3.5 sm:p-4 transition-all duration-200 ${
+            m.completed
+              ? 'opacity-70 border-emerald-500/20'
+              : 'hover:border-slate-300 dark:hover:border-slate-700'
+          }`;
+
+          const formattedTime = formatTime12Hour(m.time);
+
+          card.innerHTML = `
+            <div class="flex items-start gap-3 sm:items-center">
+              <!-- Tactile Circular Checkbox -->
+              <button
+                type="button"
+                data-action="toggle"
+                aria-label="${m.completed ? 'Mark mission as incomplete' : 'Mark mission as complete'}"
+                class="mt-0.5 sm:mt-0 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 cursor-pointer ${
+                  m.completed
+                    ? 'border-emerald-500 bg-emerald-500 text-white shadow-md shadow-emerald-500/25 animate-check'
+                    : 'border-slate-300 bg-transparent hover:border-emerald-500 dark:border-slate-600 dark:hover:border-emerald-400'
+                }"
+              >
+                ${m.completed ? `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>` : ''}
+              </button>
+
+              <!-- Mission Info -->
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${formattedTime ? `<span class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700 tabular-nums dark:bg-slate-800 dark:text-slate-300">${formattedTime}</span>` : ''}
+                  <p class="text-sm sm:text-[15px] font-semibold break-words transition-all ${
+                    m.completed
+                      ? 'line-through text-slate-400 dark:text-slate-500'
+                      : 'text-slate-800 dark:text-slate-100'
+                  }">${escapeHtml(m.title)}</p>
+                </div>
+                <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${catStyle}">
+                    ${escapeHtml(m.category)}
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold ${pCfg.text}">
+                    <span class="h-1.5 w-1.5 rounded-full ${pCfg.dot}"></span>
+                    ${pCfg.label} · +${pCfg.xp} XP
+                  </span>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="flex items-center gap-0.5 shrink-0">
+                ${state.sortMode === 'manual' ? `
+                  <button type="button" data-action="move-up" aria-label="Move up" title="Move up" ${index === 0 ? 'disabled' : ''} class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-25 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>
+                  </button>
+                  <button type="button" data-action="move-down" aria-label="Move down" title="Move down" ${index === visible.length - 1 ? 'disabled' : ''} class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-25 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                  </button>
+                ` : ''}
+                <button type="button" data-action="edit" aria-label="Edit mission" title="Edit" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-cyan-600 dark:hover:bg-slate-800 dark:hover:text-cyan-400 cursor-pointer">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                  </svg>
+                </button>
+                <button type="button" data-action="delete" aria-label="Delete mission" title="Delete" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-slate-800 dark:hover:text-rose-400 cursor-pointer">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          card.querySelector('[data-action="toggle"]').addEventListener('click', () => toggleMission(m.id));
+          card.querySelector('[data-action="edit"]').addEventListener('click', () => {
+            state.editingId = m.id;
+            renderMissions();
+          });
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteMission(m.id));
+
+          const upBtn = card.querySelector('[data-action="move-up"]');
+          const downBtn = card.querySelector('[data-action="move-down"]');
+          if (upBtn) upBtn.addEventListener('click', () => moveMission(m.id, -1));
+          if (downBtn) downBtn.addEventListener('click', () => moveMission(m.id, 1));
+
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderStats();
+        renderActivityStrip();
+        renderFilterTabs();
+        renderMissions();
+      }
+
+      // ---------- Actions ----------
+      function addMission(e) {
+        e.preventDefault();
+        const titleInput = document.getElementById('mission-title-input');
+        const timeInput = document.getElementById('mission-time-input');
+        const catInput = document.getElementById('mission-category-input');
+        const priInput = document.getElementById('mission-priority-input');
+        const errEl = document.getElementById('form-error');
+
+        const title = titleInput.value.trim();
+        if (!title) {
+          errEl.classList.remove('hidden');
+          titleInput.focus();
+          return;
+        }
+        errEl.classList.add('hidden');
+
+        state.missions.push({
+          id: generateId(),
+          title,
+          time: timeInput.value || '',
+          category: catInput.value,
+          priority: priInput.value,
+          completed: false,
+          createdAt: Date.now()
+        });
+
+        titleInput.value = '';
+        timeInput.value = '';
+        saveMissions();
+        renderAll();
+        showToast('Mission added');
+      }
+
+      function toggleMission(id) {
+        const mission = state.missions.find(m => m.id === id);
+        if (!mission) return;
+
+        const wasComplete = mission.completed;
+        mission.completed = !wasComplete;
+
+        const xpDelta = (PRIORITY_CONFIG[mission.priority] || PRIORITY_CONFIG.Normal).xp;
+        state.totalXp = Math.max(0, state.totalXp + (mission.completed ? xpDelta : -xpDelta));
+        safeSetJSON(STORAGE_KEYS.xp, state.totalXp);
+
+        playCheckSound(mission.completed);
+        saveMissions();
+        renderAll();
+
+        // Celebrate if 100% completed!
+        if (
+          mission.completed &&
+          state.missions.length > 0 &&
+          state.missions.every(m => m.completed)
+        ) {
+          playFanfareSound();
+          triggerConfetti();
+          showToast('100% Missions Cleared! Outstanding work.');
+        }
+      }
+
+      function saveEdit(id) {
+        const mission = state.missions.find(m => m.id === id);
+        if (!mission) return;
+
+        const newTitle = document.getElementById(`edit-title-${id}`).value.trim();
+        if (!newTitle) return;
+
+        mission.title = newTitle;
+        mission.time = document.getElementById(`edit-time-${id}`).value || '';
+        mission.category = document.getElementById(`edit-cat-${id}`).value;
+        mission.priority = document.getElementById(`edit-pri-${id}`).value;
+
+        state.editingId = null;
+        saveMissions();
+        renderAll();
+        showToast('Mission updated');
+      }
+
+      function deleteMission(id) {
+        state.missions = state.missions.filter(m => m.id !== id);
+        saveMissions();
+        renderAll();
+        showToast('Mission deleted');
+      }
+
+      function moveMission(id, direction) {
+        const idx = state.missions.findIndex(m => m.id === id);
+        const target = idx + direction;
+        if (idx === -1 || target < 0 || target >= state.missions.length) return;
+        const temp = state.missions[idx];
+        state.missions[idx] = state.missions[target];
+        state.missions[target] = temp;
+        saveMissions();
+        renderMissions();
+      }
+
+      function copyChecklist() {
+        const sorted = getSortedMissions(state.missions);
+        if (sorted.length === 0) {
+          showToast('No missions to copy');
+          return;
+        }
+        const dateHeader = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const lines = sorted.map(m => {
+          const check = m.completed ? '[x]' : '[ ]';
+          const time = m.time ? `${formatTime12Hour(m.time)} — ` : '';
+          return `- ${check} ${time}${m.title} (${m.category})`;
+        });
+        const text = `### Daily Mission HQ (${dateHeader})\n` + lines.join('\n');
+
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Checklist copied as Markdown!');
+        } catch {
+          showToast('Could not copy checklist');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // ---------- Event Listeners ----------
+      function bindEvents() {
+        document.getElementById('add-mission-form').addEventListener('submit', addMission);
+
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          safeSetJSON(STORAGE_KEYS.theme, state.theme);
+          applyTheme();
+        });
+
+        document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          safeSetJSON(STORAGE_KEYS.sound, state.soundEnabled);
+          updateSoundIcon();
+          if (state.soundEnabled) playCheckSound(true);
+        });
+
+        document.getElementById('sort-toggle-btn').addEventListener('click', () => {
+          state.sortMode = state.sortMode === 'time' ? 'manual' : 'time';
+          safeSetJSON(STORAGE_KEYS.sortMode, state.sortMode);
+          renderAll();
+          showToast(state.sortMode === 'time' ? 'Sorted by time' : 'Manual order enabled');
+        });
+
+        document.querySelectorAll('.status-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.statusFilter = btn.dataset.status;
+            renderAll();
+          });
+        });
+
+        // Utility buttons with custom confirmation modal
+        document.getElementById('btn-new-day').addEventListener('click', () => {
+          openConfirm(
+            'Start a New Day?',
+            'Your completion progress will remain saved in the 7-day log, and all mission checkboxes will be reset so you can run your routine again.',
+            'Reset Ticks',
+            () => {
+              syncTodayHistory();
+              state.missions.forEach(m => { m.completed = false; });
+              safeSetJSON(STORAGE_KEYS.missions, state.missions);
+              renderAll();
+              showToast('Ready for a fresh day!');
+            }
+          );
+        });
+
+        document.getElementById('btn-copy-checklist').addEventListener('click', copyChecklist);
+
+        document.getElementById('btn-clear-completed').addEventListener('click', () => {
+          const count = state.missions.filter(m => m.completed).length;
+          if (count === 0) {
+            showToast('No completed missions to clear');
+            return;
+          }
+          openConfirm(
+            'Clear Completed Missions?',
+            `Remove ${count} completed mission${count > 1 ? 's' : ''} from your list?`,
+            'Clear',
+            () => {
+              state.missions = state.missions.filter(m => !m.completed);
+              saveMissions();
+              renderAll();
+              showToast('Completed missions cleared');
+            }
+          );
+        });
+
+        document.getElementById('btn-load-defaults').addEventListener('click', () => {
+          openConfirm(
+            'Load Default Routine?',
+            'This will append the 7 Winter Arc starter routine missions to your list.',
+            'Load Routine',
+            () => {
+              const newItems = STARTER_MISSIONS.map(m => ({
+                id: generateId(),
+                title: m.title,
+                time: m.time,
+                category: m.category,
+                priority: m.priority,
+                completed: false,
+                createdAt: Date.now()
+              }));
+              state.missions = [...state.missions, ...newItems];
+              saveMissions();
+              renderAll();
+              showToast('Default routine loaded');
+            }
+          );
+        });
+
+        // Confirm modal buttons
+        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-accept-btn').addEventListener('click', () => {
+          if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
+          closeConfirm();
+        });
+        document.getElementById('confirm-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirm-modal') closeConfirm();
+        });
+
+        // Notes drawer toggle & auto-save
+        document.getElementById('notes-toggle-btn').addEventListener('click', () => {
+          state.notesOpen = !state.notesOpen;
+          document.getElementById('notes-body').classList.toggle('hidden', !state.notesOpen);
+          document.getElementById('notes-chevron').style.transform = state.notesOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+        });
+
+        document.getElementById('daily-note-textarea').addEventListener('input', (e) => {
+          state.note = e.target.value;
+          clearTimeout(noteSaveTimeout);
+          noteSaveTimeout = setTimeout(() => {
+            safeSetJSON(STORAGE_KEYS.note, state.note);
+            const badge = document.getElementById('note-saved-badge');
+            badge.classList.remove('opacity-0');
+            setTimeout(() => badge.classList.add('opacity-0'), 1400);
+          }, 300);
+        });
+
+        // Global Escape to close modal or edit mode
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeConfirm();
+            if (state.editingId) {
+              state.editingId = null;
+              renderMissions();
+            }
+          }
+        });
+      }
+
+      // ---------- Boot ----------
+      loadState();
+      bindEvents();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
