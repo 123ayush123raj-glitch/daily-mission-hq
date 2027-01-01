@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily Mission HQ — Winter Arc</title>
   <meta name="google-site-verification" content="kIzrA4gnyssq3oYcUwrwQN4UA3tjoRvPmnn0sXm5gYc" />
-  <meta name="description" content="Write, tick, and track your daily mission tasks with streaks, XP, and reflection notes.">
+  <meta name="description" content="Write, tick, and track your daily mission tasks with streaks, XP, focus timer, heatmap, and reflection notes.">
   <meta name="robots" content="index, follow">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,7 +120,7 @@
     }
 
     .modal-backdrop {
-      background: rgba(3, 7, 18, 0.65);
+      background: rgba(3, 7, 18, 0.68);
       backdrop-filter: blur(4px);
     }
   </style>
@@ -136,7 +136,7 @@
   <main class="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8 text-slate-900 dark:text-slate-100">
 
     <!-- Top Dashboard Header -->
-    <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <header class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <div class="flex flex-wrap items-center gap-2.5">
           <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-lg shadow-emerald-500/20 text-white">
@@ -145,10 +145,19 @@
             </svg>
           </div>
           <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Daily Mission HQ</h1>
-          <span class="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+          <!-- Feature 4: Customizable Countdown Pill -->
+          <button
+            id="countdown-pill-btn"
+            type="button"
+            title="Click to edit target countdown"
+            class="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-cyan-700 hover:bg-cyan-500/20 dark:text-cyan-300 transition-colors cursor-pointer"
+          >
             <span class="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse"></span>
-            Winter Arc
-          </span>
+            <span id="countdown-pill-text">Winter Arc · --d left</span>
+            <svg class="h-3 w-3 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+            </svg>
+          </button>
         </div>
         <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
           <span id="live-date">Loading date...</span>
@@ -191,6 +200,49 @@
       </div>
     </header>
 
+    <!-- Feature 2: "Up Next" Live Spotlight Banner -->
+    <section id="up-next-banner" class="hidden glass-card mb-4 rounded-2xl border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-cyan-500/5 to-transparent p-3.5 sm:px-4 sm:py-3.5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0 flex items-start gap-3">
+          <div id="up-next-icon-wrap" class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="up-next-label" class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Up Next</span>
+              <span id="up-next-eta" class="rounded-md bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300 tabular-nums">--</span>
+            </div>
+            <p id="up-next-title" class="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">--</p>
+            <p id="up-next-meta" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">--</p>
+          </div>
+        </div>
+        <div id="up-next-actions" class="flex shrink-0 items-center gap-2 self-end sm:self-center">
+          <button
+            id="up-next-timer-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-700 hover:bg-cyan-500/25 dark:text-cyan-300 transition-colors cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Start Timer
+          </button>
+          <button
+            id="up-next-done-btn"
+            type="button"
+            class="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-emerald-500/25 hover:bg-emerald-400 transition-colors cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            Done
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- Summary Stats Row (4 Cards) -->
     <section class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
       <!-- Card 1: Completion Progress -->
@@ -231,7 +283,7 @@
         </div>
       </div>
 
-      <!-- Card 3: Mission XP & Rank -->
+      <!-- Card 3: Mission XP & Higher Ranks -->
       <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between gap-1">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mission XP</span>
@@ -255,16 +307,62 @@
       </div>
     </section>
 
-    <!-- Compact 7-Day Activity Tracker Strip -->
+    <!-- Feature 3: 30-Day Monthly Heatmap + Day Inspector -->
     <section class="glass-card mb-4 rounded-2xl px-4 py-3.5">
-      <div class="mb-2.5 flex items-center justify-between">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">7-Day Execution Log</span>
+      <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">30-Day Execution Heatmap</span>
+          <span class="hidden sm:inline text-[10px] text-slate-400 dark:text-slate-500">(Tap any day)</span>
+        </div>
         <span id="today-status-pill" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Today active</span>
       </div>
-      <div id="activity-strip" class="grid grid-cols-7 gap-2"></div>
+      <div id="activity-heatmap" class="grid grid-cols-6 gap-1.5 sm:grid-cols-10 sm:gap-2"></div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+        <span id="heatmap-summary" class="font-mono">0 active days in last 30</span>
+        <div class="flex items-center gap-1.5">
+          <span>Less</span>
+          <span class="h-2.5 w-2.5 rounded-sm bg-slate-200 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700/60"></span>
+          <span class="h-2.5 w-2.5 rounded-sm bg-emerald-500/25 border border-emerald-500/40"></span>
+          <span class="h-2.5 w-2.5 rounded-sm bg-emerald-500/60 border border-emerald-400/50"></span>
+          <span class="h-2.5 w-2.5 rounded-sm bg-emerald-500 border border-emerald-300"></span>
+          <span class="ml-1">More</span>
+          <span class="ml-2 h-2.5 w-2.5 rounded-sm bg-sky-500/30 border border-sky-400/60"></span>
+          <span>Shield</span>
+        </div>
+      </div>
     </section>
 
-    <!-- Weekly Category Progress Bars (Feature 5) -->
+    <!-- Feature 4: Unlockable Badges & Ranks -->
+    <section class="glass-card mb-4 rounded-2xl overflow-hidden">
+      <button
+        id="badges-toggle-btn"
+        type="button"
+        aria-expanded="false"
+        class="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-500/5 transition-colors cursor-pointer"
+      >
+        <div class="flex items-center gap-2">
+          <svg class="h-4 w-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0" />
+          </svg>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Badges &amp; Milestones</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="badges-count-pill" class="font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">0/8 unlocked</span>
+          <svg id="badges-chevron" class="h-4 w-4 text-slate-400 transition-transform duration-200" style="transform: rotate(-90deg);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </div>
+      </button>
+      <div id="badges-body" class="hidden border-t border-slate-200/80 p-4 dark:border-slate-800/80 space-y-3">
+        <div id="badges-grid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/60 dark:border-slate-800/60 text-[10px]">
+          <span class="font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Ranks:</span>
+          <span id="rank-ladder" class="flex flex-wrap items-center gap-1.5"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Category Progress Bars -->
     <section class="glass-card mb-4 rounded-2xl overflow-hidden">
       <button
         id="weekly-stats-toggle-btn"
@@ -290,7 +388,7 @@
       </div>
     </section>
 
-    <!-- Focus Timer Card (Feature 2) -->
+    <!-- Feature 5: Upgraded Custom Focus Timer Card -->
     <section id="focus-timer-card" class="glass-card mb-6 rounded-2xl overflow-hidden">
       <button
         id="timer-toggle-btn"
@@ -313,14 +411,35 @@
       </button>
 
       <div id="timer-body" class="border-t border-slate-200/80 p-4 dark:border-slate-800/80 space-y-3">
-        <!-- Timer Display + Presets -->
+        <!-- Timer Display + Presets + Custom Minutes -->
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex items-center gap-3">
-            <span id="timer-display" class="font-mono text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">25:00</span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <span id="timer-display" class="font-mono text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">25:00</span>
+              <span id="timer-bonus-xp-pill" class="ml-1.5 inline-flex items-center rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400">+12 XP</span>
+            </div>
             <div class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/80">
-              <button type="button" data-mins="20" class="timer-preset-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer">20m</button>
-              <button type="button" data-mins="25" class="timer-preset-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer">25m</button>
-              <button type="button" data-mins="30" class="timer-preset-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer">30m</button>
+              <button type="button" data-mins="20" class="timer-preset-btn rounded-lg px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer">20m</button>
+              <button type="button" data-mins="25" class="timer-preset-btn rounded-lg px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer">25m</button>
+              <button type="button" data-mins="30" class="timer-preset-btn rounded-lg px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer">30m</button>
+            </div>
+            <div class="inline-flex items-center gap-1">
+              <input
+                id="timer-custom-mins"
+                type="number"
+                min="1"
+                max="180"
+                placeholder="Min"
+                aria-label="Custom timer minutes"
+                class="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-800 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100"
+              />
+              <button
+                id="timer-custom-set-btn"
+                type="button"
+                class="rounded-lg border border-slate-200 bg-white/80 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-cyan-500/40 hover:text-cyan-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300 cursor-pointer"
+              >
+                Set
+              </button>
             </div>
           </div>
 
@@ -345,6 +464,25 @@
         <!-- Timer Progress Bar -->
         <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
           <div id="timer-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300"></div>
+        </div>
+
+        <!-- Focused Minutes Stats + Ambient Sound -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-slate-600 dark:text-slate-300">
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-800/80">Today: <strong id="focus-stat-today" class="text-cyan-600 dark:text-cyan-400">0m</strong></span>
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-800/80">7d: <strong id="focus-stat-week" class="text-emerald-600 dark:text-emerald-400">0m</strong></span>
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-800/80">Total: <strong id="focus-stat-total">0m</strong></span>
+          </div>
+          <button
+            id="ambient-sound-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-cyan-500/40 hover:text-cyan-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+            </svg>
+            <span id="ambient-sound-label">Ambient: Off</span>
+          </button>
         </div>
 
         <!-- Link Active Mission -->
@@ -373,7 +511,7 @@
       </div>
     </section>
 
-    <!-- Write New Mission Panel -->
+    <!-- Write New Mission Panel (with Feature 1 Repeat Schedule) -->
     <section class="glass-card mb-6 rounded-2xl p-4 sm:p-5">
       <form id="add-mission-form" class="space-y-3" novalidate>
         <div class="flex flex-col gap-2.5 sm:flex-row">
@@ -434,7 +572,26 @@
             <option value="Low">Low Priority (10 XP)</option>
           </select>
 
+          <!-- Repeat Schedule Selector -->
+          <select
+            id="mission-repeat-input"
+            aria-label="Repeat schedule"
+            class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200 cursor-pointer"
+          >
+            <option value="daily" selected>Every day</option>
+            <option value="monsat">Mon–Sat</option>
+            <option value="weekdays">Weekdays (Mon–Fri)</option>
+            <option value="weekends">Weekends (Sat–Sun)</option>
+            <option value="custom">Custom days...</option>
+          </select>
+
           <span id="form-error" class="hidden text-xs font-medium text-rose-500">Please enter a mission title first.</span>
+        </div>
+
+        <!-- Custom Days Picker (Add Form) -->
+        <div id="mission-custom-days-wrap" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">Repeat on:</span>
+          <div id="mission-custom-days-btns" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
       </form>
     </section>
@@ -442,16 +599,21 @@
     <!-- Filters & Sort Toolbar -->
     <section class="mb-4 space-y-3">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/80 self-start">
-          <button data-status="all" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
-            All <span id="count-all" class="ml-1 font-mono text-[10px] opacity-80">0</span>
-          </button>
-          <button data-status="active" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
-            Active <span id="count-active" class="ml-1 font-mono text-[10px] opacity-80">0</span>
-          </button>
-          <button data-status="completed" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
-            Completed <span id="count-completed" class="ml-1 font-mono text-[10px] opacity-80">0</span>
-          </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/80">
+            <button data-status="all" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
+              All <span id="count-all" class="ml-1 font-mono text-[10px] opacity-80">0</span>
+            </button>
+            <button data-status="active" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
+              Active <span id="count-active" class="ml-1 font-mono text-[10px] opacity-80">0</span>
+            </button>
+            <button data-status="completed" class="status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
+              Completed <span id="count-completed" class="ml-1 font-mono text-[10px] opacity-80">0</span>
+            </button>
+            <button id="tab-offday" data-status="offday" class="hidden status-tab rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer">
+              Off-day <span id="count-offday" class="ml-1 font-mono text-[10px] opacity-80">0</span>
+            </button>
+          </div>
         </div>
 
         <button
@@ -483,7 +645,7 @@
       <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Add a new mission above or switch your filters.</p>
     </div>
 
-    <!-- Utility Actions Toolbar -->
+    <!-- Utility Actions Toolbar (including Export / Import Backup) -->
     <section class="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5 dark:border-slate-800/80">
       <button
         id="btn-new-day"
@@ -493,7 +655,29 @@
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
         </svg>
-        New Day (Reset Ticks)
+        New Day
+      </button>
+
+      <button
+        id="btn-export-backup"
+        type="button"
+        class="glass-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-cyan-700 hover:border-cyan-500/40 hover:text-cyan-600 dark:text-cyan-300 dark:hover:text-cyan-200 transition-colors cursor-pointer"
+      >
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+        </svg>
+        Export Backup
+      </button>
+
+      <button
+        id="btn-import-backup"
+        type="button"
+        class="glass-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-cyan-500/40 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+      >
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+        </svg>
+        Import Backup
       </button>
 
       <button
@@ -524,9 +708,9 @@
         class="glass-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-emerald-600 dark:text-slate-300 dark:hover:text-emerald-400 transition-colors cursor-pointer"
       >
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
         </svg>
-        Load Default Routine
+        Load Defaults
       </button>
     </section>
 
@@ -593,6 +777,106 @@
     </div>
   </div>
 
+  <!-- Day Inspector Modal (Feature 3) -->
+  <div id="day-inspector-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="glass-card w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="inspector-date-title" class="text-base font-bold text-slate-900 dark:text-white">--</h3>
+          <p id="inspector-date-sub" class="text-xs font-mono text-slate-500 dark:text-slate-400">--</p>
+        </div>
+        <button id="inspector-close-btn" type="button" aria-label="Close" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="inspector-status-badge" class="mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"></div>
+      <div class="mt-4 space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span class="text-slate-600 dark:text-slate-300">Missions Completed</span>
+          <span id="inspector-progress-text" class="font-mono text-emerald-600 dark:text-emerald-400">0/0 (0%)</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div id="inspector-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all"></div>
+        </div>
+        <div class="pt-1 text-xs text-slate-500 dark:text-slate-400">
+          Focus Time Logged: <strong id="inspector-focus-mins" class="font-mono text-cyan-600 dark:text-cyan-400">0 min</strong>
+        </div>
+      </div>
+      <div id="inspector-cats-section" class="mt-4 border-t border-slate-200/70 pt-3 dark:border-slate-800/80">
+        <h4 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Category Breakdown</h4>
+        <div id="inspector-cats-list" class="space-y-2"></div>
+      </div>
+      <div class="mt-4 border-t border-slate-200/70 pt-3 dark:border-slate-800/80">
+        <h4 class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Focus Note</h4>
+        <p id="inspector-note-text" class="rounded-xl bg-slate-100/80 p-3 text-xs text-slate-700 dark:bg-slate-900/70 dark:text-slate-300 whitespace-pre-wrap break-words">No note saved for this day.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Countdown Edit Modal (Feature 4) -->
+  <div id="countdown-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">Edit Target Countdown</h3>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Track days left until your Winter Arc end, exam, or personal milestone.</p>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="countdown-title-input" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Label</label>
+          <input id="countdown-title-input" type="text" maxlength="32" placeholder="Winter Arc" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
+        </div>
+        <div>
+          <label for="countdown-date-input" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Target Date</label>
+          <input id="countdown-date-input" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:[color-scheme:dark]" />
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="countdown-cancel-btn" type="button" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+        <button id="countdown-save-btn" type="button" class="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-400 cursor-pointer">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Backup Modal -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="glass-card w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Import Backup</h3>
+          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Restore from a JSON backup file or paste backup text.</p>
+        </div>
+        <button id="import-close-btn" type="button" aria-label="Close" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Option 1: Choose backup .json file</label>
+          <input id="import-file-input" type="file" accept=".json,application/json" class="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-500/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cyan-700 hover:file:bg-cyan-500/25 dark:text-slate-400 dark:file:text-cyan-300 cursor-pointer" />
+        </div>
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+          <span class="mx-2 text-[10px] font-semibold uppercase text-slate-400">or</span>
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+        <div>
+          <label for="import-json-textarea" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Option 2: Paste JSON text</label>
+          <textarea id="import-json-textarea" rows="4" placeholder='{"app":"daily-mission-hq", ...}' class="w-full rounded-xl border border-slate-300 bg-white p-2.5 font-mono text-[11px] text-slate-800 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="export-copy-json-btn" type="button" class="text-[11px] font-semibold text-cyan-600 hover:underline dark:text-cyan-400 cursor-pointer">Copy current backup text</button>
+          <span id="import-error" class="hidden text-[11px] font-medium text-rose-500">Invalid backup file</span>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="import-cancel-btn" type="button" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+        <button id="import-apply-btn" type="button" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-400 cursor-pointer">Restore Data</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300">
     <div class="flex items-center gap-2 rounded-full border border-emerald-500/30 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md">
@@ -606,6 +890,9 @@
       // ---------- Constants & Storage Keys ----------
       const DEFAULT_TITLE = 'Daily Mission HQ — Winter Arc';
       const MAX_FREEZE_TOKENS = 3;
+      const DAY_NAMES_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
       const STORAGE_KEYS = {
         missions: 'dmhq_missions_v1',
@@ -620,7 +907,10 @@
         initialized: 'dmhq_initialized_v1',
         lastActiveDate: 'dmhq_last_date_v1',
         freeze: 'dmhq_streak_freeze_v1',
-        timer: 'dmhq_timer_v1'
+        timer: 'dmhq_timer_v1',
+        countdown: 'dmhq_countdown_v1',
+        focusStats: 'dmhq_focus_stats_v1',
+        badges: 'dmhq_badges_v1'
       };
 
       const CATEGORIES = ['All', 'Routine', 'Study', 'Fitness', 'Reading', 'Trading', 'Personal'];
@@ -654,17 +944,30 @@
         { name: 'Rookie', min: 0 },
         { name: 'Focused', min: 150 },
         { name: 'Commander', min: 450 },
-        { name: 'Apex', min: 1000 }
+        { name: 'Apex', min: 1000 },
+        { name: 'Legend', min: 2000 },
+        { name: 'Titan', min: 3500 }
+      ];
+
+      const BADGE_DEFS = [
+        { id: 'first_step', name: 'First Step', desc: 'Complete 1 mission', icon: '⚡', color: 'emerald' },
+        { id: 'perfect_day', name: 'Flawless Day', desc: 'Hit 100% in a day', icon: '✨', color: 'teal' },
+        { id: 'streak_3', name: 'Momentum', desc: '3-day streak', icon: '🔥', color: 'amber' },
+        { id: 'streak_7', name: 'Iron Week', desc: '7-day streak', icon: '🛡️', color: 'sky' },
+        { id: 'streak_30', name: 'Unstoppable', desc: '30-day streak', icon: '👑', color: 'violet' },
+        { id: 'focus_master', name: 'Focus Master', desc: '120+ focus mins', icon: '🎯', color: 'cyan' },
+        { id: 'xp_500', name: 'Half-K Club', desc: 'Reach 500 XP', icon: '🚀', color: 'rose' },
+        { id: 'xp_1000', name: 'Apex Elite', desc: 'Reach 1,000 XP', icon: '💎', color: 'indigo' }
       ];
 
       const STARTER_MISSIONS = [
-        { time: '04:00', title: 'Wake up & hydrate', category: 'Routine', priority: 'High' },
-        { time: '04:30', title: 'Morning exercise session', category: 'Fitness', priority: 'High' },
-        { time: '05:20', title: 'Read The Psychology of Money (20 mins)', category: 'Reading', priority: 'Normal' },
-        { time: '05:40', title: 'Morning study sprint', category: 'Study', priority: 'High' },
-        { time: '07:00', title: 'Leave for school', category: 'Routine', priority: 'High' },
-        { time: '15:30', title: 'EOD trading study & chart analysis', category: 'Trading', priority: 'High' },
-        { time: '21:00', title: 'Sleep target / lights out', category: 'Routine', priority: 'Normal' }
+        { time: '04:00', title: 'Wake up & hydrate', category: 'Routine', priority: 'High', days: [0,1,2,3,4,5,6] },
+        { time: '04:30', title: 'Morning exercise session', category: 'Fitness', priority: 'High', days: [0,1,2,3,4,5,6] },
+        { time: '05:20', title: 'Read The Psychology of Money (20 mins)', category: 'Reading', priority: 'Normal', days: [0,1,2,3,4,5,6] },
+        { time: '05:40', title: 'Morning study sprint', category: 'Study', priority: 'High', days: [0,1,2,3,4,5,6] },
+        { time: '07:00', title: 'Leave for school', category: 'Routine', priority: 'High', days: [1,2,3,4,5,6] },
+        { time: '15:30', title: 'EOD trading study & chart analysis', category: 'Trading', priority: 'High', days: [0,1,2,3,4,5,6] },
+        { time: '21:00', title: 'Sleep target / lights out', category: 'Routine', priority: 'Normal', days: [0,1,2,3,4,5,6] }
       ];
 
       // ---------- Defensive LocalStorage Helpers ----------
@@ -693,8 +996,13 @@
         return `${y}-${m}-${d}`;
       }
 
-      function generateId() {
-        return 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0, 0);
+      }
+
+      function generateId(prefix = 'm') {
+        return `${prefix}_` + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
       }
 
       // ---------- Application State ----------
@@ -707,33 +1015,116 @@
         totalXp: 0,
         lastActiveDate: '',
         freeze: { tokens: 0, lastMilestone: 0, frozenDates: [] },
+        countdown: { title: 'Winter Arc', targetDate: '2027-03-31' },
+        focusStats: { totalMinutes: 0, sessions: 0, daily: {} },
+        badges: { unlocked: {}, bestStreak: 0 },
         timer: {
           durationMin: 25,
           remainingSec: 25 * 60,
           running: false,
           endTime: null,
           missionId: '',
-          finishedMissionId: ''
+          finishedMissionId: '',
+          sessionMinutes: 25,
+          lastBonusXp: 0,
+          xpAwarded: false
         },
+        ambientMode: 'off', // 'off' | 'rain' | 'hum'
         theme: 'dark',
         soundEnabled: true,
         sortMode: 'time',
         statusFilter: 'all',
         categoryFilter: 'All',
         editingId: null,
+        editCustomDays: [...ALL_DAYS],
+        addCustomDays: [1, 2, 3, 4, 5],
+        expandedSubtasks: {},
         notesOpen: true,
         pastNotesOpen: false,
         weeklyStatsOpen: true,
         timerOpen: true,
+        badgesOpen: false,
+        upNextMissionId: '',
         _booted: false
       };
 
       let audioCtx = null;
+      let ambientNodes = null;
       let pendingConfirmCallback = null;
       let noteSaveTimeout = null;
       let toastTimeout = null;
+      let lastSpotlightMinuteKey = '';
 
-      // ---------- Web Audio API Sound Engine ----------
+      // ---------- Schedule Helpers (Feature 1) ----------
+      function normalizeDays(days) {
+        if (!Array.isArray(days) || days.length === 0) return [...ALL_DAYS];
+        const clean = [...new Set(days.map(Number).filter(n => n >= 0 && n <= 6))].sort((a, b) => a - b);
+        return clean.length > 0 ? clean : [...ALL_DAYS];
+      }
+
+      function isMissionScheduledOn(mission, dateOrDay = new Date()) {
+        const dayNum = typeof dateOrDay === 'number' ? dateOrDay : dateOrDay.getDay();
+        const days = normalizeDays(mission.days);
+        return days.includes(dayNum);
+      }
+
+      function getMissionsForDate(date = new Date()) {
+        return state.missions.filter(m => isMissionScheduledOn(m, date));
+      }
+
+      function getDaysPreset(daysArr) {
+        const d = normalizeDays(daysArr).join(',');
+        if (d === '0,1,2,3,4,5,6') return 'daily';
+        if (d === '1,2,3,4,5,6') return 'monsat';
+        if (d === '1,2,3,4,5') return 'weekdays';
+        if (d === '0,6') return 'weekends';
+        return 'custom';
+      }
+
+      function presetToDays(preset, fallbackCustom) {
+        if (preset === 'daily') return [...ALL_DAYS];
+        if (preset === 'monsat') return [1, 2, 3, 4, 5, 6];
+        if (preset === 'weekdays') return [1, 2, 3, 4, 5];
+        if (preset === 'weekends') return [0, 6];
+        return normalizeDays(fallbackCustom);
+      }
+
+      function formatDaysLabel(daysArr) {
+        const preset = getDaysPreset(daysArr);
+        if (preset === 'daily') return '';
+        if (preset === 'monsat') return 'Mon–Sat';
+        if (preset === 'weekdays') return 'Mon–Fri';
+        if (preset === 'weekends') return 'Sat–Sun';
+        return normalizeDays(daysArr).map(i => DAY_NAMES_SHORT[i]).join(', ');
+      }
+
+      function renderDayToggleButtons(container, selectedDays, onChange) {
+        const norm = new Set(normalizeDays(selectedDays));
+        container.innerHTML = '';
+        DAY_LETTERS.forEach((letter, idx) => {
+          const active = norm.has(idx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = letter;
+          btn.title = DAY_NAMES_SHORT[idx];
+          btn.className = active
+            ? 'flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/50 bg-emerald-500/20 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer'
+            : 'flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-400 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-500 cursor-pointer';
+          btn.addEventListener('click', () => {
+            if (norm.has(idx)) {
+              if (norm.size > 1) norm.delete(idx);
+            } else {
+              norm.add(idx);
+            }
+            const next = [...norm].sort((a, b) => a - b);
+            onChange(next);
+            renderDayToggleButtons(container, next, onChange);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      // ---------- Web Audio API Sound & Ambient Engine ----------
       function ensureAudioCtx() {
         if (!audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -744,7 +1135,94 @@
         }
       }
 
-      function playCheckSound(isChecking) {
+      function stopAmbientSound() {
+        if (!ambientNodes) return;
+        try {
+          ambientNodes.nodes.forEach(n => {
+            if (typeof n.stop === 'function') n.stop();
+            if (typeof n.disconnect === 'function') n.disconnect();
+          });
+          if (ambientNodes.gain) ambientNodes.gain.disconnect();
+        } catch {}
+        ambientNodes = null;
+      }
+
+      function startAmbientSound(mode) {
+        stopAmbientSound();
+        if (mode === 'off') return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        const masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+
+        const createdNodes = [];
+        if (mode === 'rain') {
+          const bufferSize = audioCtx.sampleRate * 2;
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const output = buffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            output[i] = (b0 + b1 + b2 + white * 0.1) * 0.35;
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 950;
+
+          src.connect(filter);
+          filter.connect(masterGain);
+          src.start();
+          masterGain.gain.linearRampToValueAtTime(0.22, audioCtx.currentTime + 0.5);
+          createdNodes.push(src, filter);
+        } else if (mode === 'hum') {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          osc1.type = 'sine';
+          osc2.type = 'sine';
+          osc1.frequency.value = 110;
+          osc2.frequency.value = 164.81;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 260;
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(masterGain);
+          osc1.start();
+          osc2.start();
+          masterGain.gain.linearRampToValueAtTime(0.055, audioCtx.currentTime + 0.6);
+          createdNodes.push(osc1, osc2, filter);
+        }
+        ambientNodes = { nodes: createdNodes, gain: masterGain };
+      }
+
+      function cycleAmbientSound() {
+        const order = ['off', 'rain', 'hum'];
+        const nextIdx = (order.indexOf(state.ambientMode) + 1) % order.length;
+        state.ambientMode = order[nextIdx];
+        const labelMap = { off: 'Ambient: Off', rain: 'Ambient: Rain', hum: 'Ambient: Hum' };
+        document.getElementById('ambient-sound-label').textContent = labelMap[state.ambientMode];
+
+        if (state.ambientMode === 'off') {
+          stopAmbientSound();
+        } else if (state.timer.running) {
+          startAmbientSound(state.ambientMode);
+        } else {
+          showToast(`${labelMap[state.ambientMode]} (plays when timer runs)`);
+        }
+      }
+
+      function playCheckSound(isChecking, subtle = false) {
         if (!state.soundEnabled) return;
         ensureAudioCtx();
         if (!audioCtx) return;
@@ -757,17 +1235,17 @@
 
         if (isChecking) {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.frequency.setValueAtTime(subtle ? 620 : 520, now);
+          osc.frequency.exponentialRampToValueAtTime(subtle ? 960 : 880, now + 0.07);
+          gain.gain.setValueAtTime(subtle ? 0.04 : 0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
           osc.start(now);
-          osc.stop(now + 0.17);
+          osc.stop(now + 0.15);
         } else {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(340, now);
           osc.frequency.exponentialRampToValueAtTime(220, now + 0.07);
-          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.setValueAtTime(0.04, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
           osc.start(now);
           osc.stop(now + 0.11);
@@ -887,6 +1365,10 @@
         return `${mins}:${secs}`;
       }
 
+      function calcFocusBonusXp(durationMin) {
+        return Math.max(5, Math.floor(Number(durationMin || 0) / 2));
+      }
+
       function escapeHtml(str) {
         const div = document.createElement('div');
         div.textContent = String(str ?? '');
@@ -910,6 +1392,15 @@
         return { done, total: missionsList.length, cats };
       }
 
+      function resetAllMissionTicks() {
+        state.missions.forEach(m => {
+          m.completed = false;
+          if (Array.isArray(m.subtasks)) {
+            m.subtasks.forEach(st => { st.done = false; });
+          }
+        });
+      }
+
       // ---------- Streak Freeze & Auto Daily Rollover ----------
       function autoApplyStreakFreezeIfNeeded() {
         if (state.freeze.tokens <= 0) return 0;
@@ -924,11 +1415,12 @@
           const key = getDateKey(cursor);
           const entry = state.history[key];
           const isFrozen = state.freeze.frozenDates.includes(key);
+          const scheduledCount = getMissionsForDate(cursor).length;
 
           if (entry && entry.done > 0) {
             foundActivePriorDay = true;
             break;
-          } else if (isFrozen) {
+          } else if (isFrozen || (entry && entry.total === 0) || (!entry && scheduledCount === 0)) {
             cursor.setDate(cursor.getDate() - 1);
             continue;
           } else {
@@ -966,7 +1458,9 @@
         }
 
         const prevDate = state.lastActiveDate;
-        const prevSnapshot = buildDaySnapshot(state.missions);
+        const prevDateObj = parseDateKey(prevDate);
+        const prevScheduled = getMissionsForDate(prevDateObj);
+        const prevSnapshot = buildDaySnapshot(prevScheduled);
         const existingPrev = state.history[prevDate];
 
         if (prevSnapshot.done > 0 || !existingPrev || !existingPrev.done) {
@@ -976,8 +1470,7 @@
 
         if (state.note && state.note.trim()) {
           state.notesHistory[prevDate] = state.note.trim();
-          // Keep last 30 notes
-          const sortedKeys = Object.keys(state.notesHistory).sort().slice(-30);
+          const sortedKeys = Object.keys(state.notesHistory).sort().slice(-45);
           const trimmed = {};
           sortedKeys.forEach(k => { trimmed[k] = state.notesHistory[k]; });
           state.notesHistory = trimmed;
@@ -988,7 +1481,7 @@
           document.getElementById('daily-note-textarea').value = '';
         }
 
-        state.missions.forEach(m => { m.completed = false; });
+        resetAllMissionTicks();
         safeSetJSON(STORAGE_KEYS.missions, state.missions);
 
         state.lastActiveDate = today;
@@ -1003,25 +1496,92 @@
         safeSetJSON(STORAGE_KEYS.timer, state.timer);
       }
 
+      function persistFocusStats() {
+        safeSetJSON(STORAGE_KEYS.focusStats, state.focusStats);
+      }
+
+      // ---------- Badges Engine (Feature 4) ----------
+      function evaluateBadges(notifyNew = true) {
+        const todayKey = getDateKey();
+        const unlocked = state.badges.unlocked || {};
+        const anyHistoryDone = Object.values(state.history).some(e => e && e.done > 0);
+        const anyFlawlessDay = Object.values(state.history).some(e => e && e.total > 0 && e.done >= e.total);
+        const bestStreak = Math.max(state.streak, Number(state.badges.bestStreak) || 0);
+        state.badges.bestStreak = bestStreak;
+
+        const conditions = {
+          first_step: anyHistoryDone || state.totalXp > 0,
+          perfect_day: anyFlawlessDay,
+          streak_3: bestStreak >= 3,
+          streak_7: bestStreak >= 7,
+          streak_30: bestStreak >= 30,
+          focus_master: (state.focusStats.totalMinutes || 0) >= 120,
+          xp_500: state.totalXp >= 500,
+          xp_1000: state.totalXp >= 1000
+        };
+
+        const newlyUnlocked = [];
+        BADGE_DEFS.forEach(def => {
+          if (conditions[def.id] && !unlocked[def.id]) {
+            unlocked[def.id] = todayKey;
+            newlyUnlocked.push(def.name);
+          }
+        });
+
+        state.badges.unlocked = unlocked;
+        safeSetJSON(STORAGE_KEYS.badges, state.badges);
+
+        if (newlyUnlocked.length > 0 && notifyNew && state._booted) {
+          showToast(`Badge unlocked: ${newlyUnlocked[0]}!`);
+        }
+      }
+
       // ---------- Initialization & Persistence ----------
+      function sanitizeMission(m) {
+        if (!m || typeof m !== 'object') return null;
+        return {
+          id: typeof m.id === 'string' && m.id ? m.id : generateId(),
+          title: typeof m.title === 'string' ? m.title.slice(0, 120) : 'Untitled Mission',
+          time: typeof m.time === 'string' ? m.time : '',
+          category: TRACKED_CATEGORIES.includes(m.category) ? m.category : 'Personal',
+          priority: ['High', 'Normal', 'Low'].includes(m.priority) ? m.priority : 'Normal',
+          completed: Boolean(m.completed),
+          days: normalizeDays(m.days),
+          subtasks: Array.isArray(m.subtasks)
+            ? m.subtasks
+                .filter(st => st && typeof st.text === 'string' && st.text.trim())
+                .map(st => ({
+                  id: typeof st.id === 'string' && st.id ? st.id : generateId('st'),
+                  text: st.text.trim().slice(0, 100),
+                  done: Boolean(st.done)
+                }))
+            : [],
+          createdAt: Number(m.createdAt) || Date.now()
+        };
+      }
+
       function loadState() {
         const isInit = safeGetJSON(STORAGE_KEYS.initialized, false);
         const storedMissions = safeGetJSON(STORAGE_KEYS.missions, null);
 
         if (!isInit && !storedMissions) {
-          state.missions = STARTER_MISSIONS.map(m => ({
+          state.missions = STARTER_MISSIONS.map(m => sanitizeMission({
             id: generateId(),
             title: m.title,
             time: m.time,
             category: m.category,
             priority: m.priority,
+            days: m.days,
             completed: false,
+            subtasks: [],
             createdAt: Date.now()
           }));
           safeSetJSON(STORAGE_KEYS.initialized, true);
           safeSetJSON(STORAGE_KEYS.missions, state.missions);
         } else {
-          state.missions = Array.isArray(storedMissions) ? storedMissions : [];
+          state.missions = Array.isArray(storedMissions)
+            ? storedMissions.map(sanitizeMission).filter(Boolean)
+            : [];
         }
 
         state.history = safeGetJSON(STORAGE_KEYS.history, {}) || {};
@@ -1043,16 +1603,40 @@
             : []
         };
 
+        const rawCountdown = safeGetJSON(STORAGE_KEYS.countdown, null);
+        state.countdown = {
+          title: typeof rawCountdown?.title === 'string' && rawCountdown.title.trim() ? rawCountdown.title.trim() : 'Winter Arc',
+          targetDate: typeof rawCountdown?.targetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawCountdown.targetDate)
+            ? rawCountdown.targetDate
+            : '2027-03-31'
+        };
+
+        const rawFocus = safeGetJSON(STORAGE_KEYS.focusStats, null);
+        state.focusStats = {
+          totalMinutes: Math.max(0, Number(rawFocus?.totalMinutes) || 0),
+          sessions: Math.max(0, Number(rawFocus?.sessions) || 0),
+          daily: rawFocus?.daily && typeof rawFocus.daily === 'object' ? rawFocus.daily : {}
+        };
+
+        const rawBadges = safeGetJSON(STORAGE_KEYS.badges, null);
+        state.badges = {
+          unlocked: rawBadges?.unlocked && typeof rawBadges.unlocked === 'object' ? rawBadges.unlocked : {},
+          bestStreak: Math.max(0, Number(rawBadges?.bestStreak) || 0)
+        };
+
         const rawTimer = safeGetJSON(STORAGE_KEYS.timer, null);
         if (rawTimer && typeof rawTimer === 'object') {
-          const validMin = [20, 25, 30].includes(Number(rawTimer.durationMin)) ? Number(rawTimer.durationMin) : 25;
+          const dMin = Math.max(1, Math.min(180, Number(rawTimer.durationMin) || 25));
           state.timer = {
-            durationMin: validMin,
-            remainingSec: Math.max(0, Number(rawTimer.remainingSec) ?? validMin * 60),
+            durationMin: dMin,
+            remainingSec: Math.max(0, Number(rawTimer.remainingSec) ?? dMin * 60),
             running: Boolean(rawTimer.running && rawTimer.endTime),
             endTime: rawTimer.endTime ? Number(rawTimer.endTime) : null,
             missionId: typeof rawTimer.missionId === 'string' ? rawTimer.missionId : '',
-            finishedMissionId: typeof rawTimer.finishedMissionId === 'string' ? rawTimer.finishedMissionId : ''
+            finishedMissionId: typeof rawTimer.finishedMissionId === 'string' ? rawTimer.finishedMissionId : '',
+            sessionMinutes: Math.max(1, Math.min(180, Number(rawTimer.sessionMinutes) || dMin)),
+            lastBonusXp: Math.max(0, Number(rawTimer.lastBonusXp) || 0),
+            xpAwarded: Boolean(rawTimer.xpAwarded)
           };
         }
 
@@ -1062,6 +1646,7 @@
 
         const rollover = checkDailyRollover();
         syncTodayHistory();
+        evaluateBadges(false);
 
         if (state.timer.running && state.timer.endTime) {
           const rem = Math.ceil((state.timer.endTime - Date.now()) / 1000);
@@ -1084,11 +1669,12 @@
       function saveMissions() {
         safeSetJSON(STORAGE_KEYS.missions, state.missions);
         syncTodayHistory();
+        evaluateBadges(true);
       }
 
       function syncTodayHistory() {
         const today = getDateKey();
-        state.history[today] = buildDaySnapshot(state.missions);
+        state.history[today] = buildDaySnapshot(getMissionsForDate(new Date()));
         safeSetJSON(STORAGE_KEYS.history, state.history);
         recalculateStreak();
       }
@@ -1112,7 +1698,7 @@
           if (entry && entry.done > 0) {
             activeStreak++;
             cursor.setDate(cursor.getDate() - 1);
-          } else if (isFrozen) {
+          } else if (isFrozen || (entry && entry.total === 0)) {
             cursor.setDate(cursor.getDate() - 1);
           } else {
             break;
@@ -1120,6 +1706,10 @@
         }
 
         state.streak = activeStreak;
+        if (activeStreak > (state.badges.bestStreak || 0)) {
+          state.badges.bestStreak = activeStreak;
+          safeSetJSON(STORAGE_KEYS.badges, state.badges);
+        }
         safeSetJSON(STORAGE_KEYS.streak, activeStreak);
 
         if (activeStreak === 0) {
@@ -1171,7 +1761,7 @@
         }
       }
 
-      // ---------- Live Date, Clock & Timer Tick ----------
+      // ---------- Live Date, Clock, Spotlight & Timer Tick ----------
       function updateClock() {
         const now = new Date();
         const dateStr = now.toLocaleDateString('en-US', {
@@ -1188,7 +1778,6 @@
         document.getElementById('live-date').textContent = dateStr;
         document.getElementById('live-clock').textContent = timeStr;
 
-        // Detect midnight rollover even if app stays open
         if (state.lastActiveDate && getDateKey(now) > state.lastActiveDate) {
           const rollover = checkDailyRollover();
           if (rollover.rolled) {
@@ -1199,6 +1788,14 @@
                 : 'New day started! Yesterday saved & ticks reset.'
             );
           }
+        }
+
+        // Refresh countdown ETA every minute
+        const minKey = `${getDateKey(now)}_${now.getHours()}_${now.getMinutes()}`;
+        if (minKey !== lastSpotlightMinuteKey) {
+          lastSpotlightMinuteKey = minKey;
+          renderUpNextBanner();
+          renderCountdown();
         }
 
         // Tick Focus Timer
@@ -1213,7 +1810,7 @@
         }
       }
 
-      // ---------- Toast & Confirm Modal ----------
+      // ---------- Toast & Modals ----------
       function showToast(message) {
         const toast = document.getElementById('toast');
         document.getElementById('toast-message').textContent = message;
@@ -1223,7 +1820,7 @@
         toastTimeout = setTimeout(() => {
           toast.classList.remove('opacity-100', 'translate-y-0');
           toast.classList.add('opacity-0', 'translate-y-4');
-        }, 2600);
+        }, 2800);
       }
 
       function openConfirm(title, message, confirmLabel, onConfirm) {
@@ -1237,6 +1834,71 @@
       function closeConfirm() {
         document.getElementById('confirm-modal').classList.add('hidden');
         pendingConfirmCallback = null;
+      }
+
+      function openDayInspector(dateKey) {
+        const todayKey = getDateKey();
+        const dObj = parseDateKey(dateKey);
+        const entry = state.history[dateKey] || { done: 0, total: 0 };
+        const isFrozen = state.freeze.frozenDates.includes(dateKey);
+        const pct = entry.total > 0 ? Math.round((entry.done / entry.total) * 100) : 0;
+        const focusMins = Number(state.focusStats.daily?.[dateKey]) || 0;
+
+        document.getElementById('inspector-date-title').textContent = dObj.toLocaleDateString('en-US', {
+          weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+        });
+        document.getElementById('inspector-date-sub').textContent = dateKey === todayKey ? `${dateKey} · Today` : dateKey;
+
+        const badgeEl = document.getElementById('inspector-status-badge');
+        if (isFrozen) {
+          badgeEl.className = 'mt-3 inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-sky-600 dark:text-sky-300';
+          badgeEl.textContent = 'Protected by Streak Shield';
+        } else if (entry.total > 0 && pct === 100) {
+          badgeEl.className = 'mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300';
+          badgeEl.textContent = 'Flawless Day (100%)';
+        } else if (entry.done > 0) {
+          badgeEl.className = 'mt-3 inline-flex items-center gap-1.5 rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-600 dark:text-cyan-300';
+          badgeEl.textContent = 'Active Day';
+        } else {
+          badgeEl.className = 'mt-3 inline-flex items-center gap-1.5 rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400';
+          badgeEl.textContent = entry.total === 0 ? 'No scheduled activity' : 'Missed / Pending';
+        }
+
+        document.getElementById('inspector-progress-text').textContent = `${entry.done}/${entry.total} (${pct}%)`;
+        document.getElementById('inspector-progress-bar').style.width = `${pct}%`;
+        document.getElementById('inspector-focus-mins').textContent = `${focusMins} min`;
+
+        const catsListEl = document.getElementById('inspector-cats-list');
+        if (entry.cats && typeof entry.cats === 'object') {
+          const activeCats = TRACKED_CATEGORIES.filter(c => entry.cats[c] && entry.cats[c].total > 0);
+          if (activeCats.length === 0) {
+            catsListEl.innerHTML = `<p class="text-xs text-slate-400">No missions recorded.</p>`;
+          } else {
+            catsListEl.innerHTML = activeCats.map(c => {
+              const cd = entry.cats[c].done || 0;
+              const ct = entry.cats[c].total || 0;
+              const cp = ct > 0 ? Math.round((cd / ct) * 100) : 0;
+              const grad = CATEGORY_BAR_COLORS[c] || 'from-slate-500 to-slate-400';
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(c)}</span>
+                    <span class="font-mono text-slate-500 dark:text-slate-400">${cd}/${ct} · ${cp}%</span>
+                  </div>
+                  <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div class="h-full rounded-full bg-gradient-to-r ${grad}" style="width: ${cp}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        } else {
+          catsListEl.innerHTML = `<p class="text-xs text-slate-400">Detailed category breakdown was not recorded for this day.</p>`;
+        }
+
+        const noteText = dateKey === todayKey ? state.note : (state.notesHistory[dateKey] || '');
+        document.getElementById('inspector-note-text').textContent = noteText.trim() ? noteText.trim() : 'No note saved for this day.';
+        document.getElementById('day-inspector-modal').classList.remove('hidden');
       }
 
       // ---------- Sorting & Filtering ----------
@@ -1256,19 +1918,26 @@
       }
 
       function getFilteredMissions() {
-        let list = getSortedMissions(state.missions);
-        if (state.statusFilter === 'active') {
-          list = list.filter(m => !m.completed);
-        } else if (state.statusFilter === 'completed') {
-          list = list.filter(m => m.completed);
+        const today = new Date();
+        let list;
+        if (state.statusFilter === 'offday') {
+          list = state.missions.filter(m => !isMissionScheduledOn(m, today));
+        } else {
+          list = getMissionsForDate(today);
+          if (state.statusFilter === 'active') {
+            list = list.filter(m => !m.completed);
+          } else if (state.statusFilter === 'completed') {
+            list = list.filter(m => m.completed);
+          }
         }
+
         if (state.categoryFilter !== 'All') {
           list = list.filter(m => m.category === state.categoryFilter);
         }
-        return list;
+        return getSortedMissions(list);
       }
 
-      // ---------- Focus Timer Logic ----------
+      // ---------- Focus Timer Logic (Feature 5) ----------
       function updateTimerDisplayOnly() {
         const totalSec = state.timer.durationMin * 60;
         const formatted = formatTimerDisplay(state.timer.remainingSec);
@@ -1279,9 +1948,24 @@
         document.title = state.timer.running ? `(${formatted}) Daily Mission HQ` : DEFAULT_TITLE;
       }
 
+      function renderFocusStats() {
+        const todayKey = getDateKey();
+        const todayMins = Number(state.focusStats.daily?.[todayKey]) || 0;
+        let weekMins = 0;
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setHours(12, 0, 0, 0);
+          d.setDate(d.getDate() - i);
+          weekMins += Number(state.focusStats.daily?.[getDateKey(d)]) || 0;
+        }
+        document.getElementById('focus-stat-today').textContent = `${todayMins}m`;
+        document.getElementById('focus-stat-week').textContent = `${weekMins}m`;
+        document.getElementById('focus-stat-total').textContent = `${state.focusStats.totalMinutes || 0}m (${state.focusStats.sessions || 0})`;
+      }
+
       function renderTimerMissionOptions() {
         const select = document.getElementById('timer-mission-select');
-        const activeMissions = getSortedMissions(state.missions).filter(m => !m.completed);
+        const activeMissions = getSortedMissions(getMissionsForDate(new Date())).filter(m => !m.completed);
         if (state.timer.missionId && !activeMissions.some(m => m.id === state.timer.missionId)) {
           state.timer.missionId = '';
         }
@@ -1295,13 +1979,16 @@
 
       function renderTimerUI() {
         updateTimerDisplayOnly();
+        renderFocusStats();
         renderTimerMissionOptions();
+
+        document.getElementById('timer-bonus-xp-pill').textContent = `+${calcFocusBonusXp(state.timer.durationMin)} XP`;
 
         document.querySelectorAll('.timer-preset-btn').forEach(btn => {
           const isActive = Number(btn.dataset.mins) === state.timer.durationMin;
           btn.className = isActive
-            ? 'timer-preset-btn rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-900 shadow-sm dark:bg-slate-800 dark:text-cyan-300 transition-all cursor-pointer'
-            : 'timer-preset-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-all cursor-pointer';
+            ? 'timer-preset-btn rounded-lg bg-white px-2 py-1 text-[11px] font-semibold text-slate-900 shadow-sm dark:bg-slate-800 dark:text-cyan-300 transition-all cursor-pointer'
+            : 'timer-preset-btn rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-all cursor-pointer';
         });
 
         document.getElementById('timer-start-label').textContent = state.timer.running
@@ -1314,12 +2001,13 @@
 
         if (!state.timer.running && state.timer.remainingSec === 0) {
           const linked = state.missions.find(m => m.id === state.timer.finishedMissionId && !m.completed);
+          const xpNote = state.timer.lastBonusXp > 0 ? ` (+${state.timer.lastBonusXp} Focus XP!)` : '';
           banner.classList.remove('hidden');
           if (linked) {
-            doneText.textContent = `Session finished! Mark "${linked.title}" done?`;
+            doneText.textContent = `Session finished${xpNote} Mark "${linked.title}" done?`;
             completeBtn.classList.remove('hidden');
           } else {
-            doneText.textContent = 'Focus session complete! Take a quick breather.';
+            doneText.textContent = `Focus session complete${xpNote}`;
             completeBtn.classList.add('hidden');
           }
         } else {
@@ -1328,28 +2016,60 @@
       }
 
       function handleTimerComplete(notify = true) {
+        stopAmbientSound();
+        const completedMins = Math.max(1, Number(state.timer.sessionMinutes) || state.timer.durationMin);
+        const alreadyAwarded = Boolean(state.timer.xpAwarded);
+
         state.timer.running = false;
         state.timer.endTime = null;
         state.timer.remainingSec = 0;
 
         const linked = state.missions.find(m => m.id === state.timer.missionId && !m.completed);
         state.timer.finishedMissionId = linked ? linked.id : '';
+
+        if (!alreadyAwarded) {
+          const bonusXp = calcFocusBonusXp(completedMins);
+          state.timer.lastBonusXp = bonusXp;
+          state.timer.xpAwarded = true;
+          state.totalXp += bonusXp;
+          safeSetJSON(STORAGE_KEYS.xp, state.totalXp);
+
+          const todayKey = getDateKey();
+          state.focusStats.totalMinutes = (state.focusStats.totalMinutes || 0) + completedMins;
+          state.focusStats.sessions = (state.focusStats.sessions || 0) + 1;
+          if (!state.focusStats.daily) state.focusStats.daily = {};
+          state.focusStats.daily[todayKey] = (Number(state.focusStats.daily[todayKey]) || 0) + completedMins;
+          persistFocusStats();
+          evaluateBadges(notify);
+        }
+
         persistTimer();
         document.title = DEFAULT_TITLE;
+        renderStats();
+        renderBadges();
         renderTimerUI();
 
         if (notify) {
           playTimerCompleteSound();
-          showToast(linked ? `Time's up! Mark "${linked.title}" complete?` : 'Focus session complete!');
+          showToast(
+            linked
+              ? `Done! +${state.timer.lastBonusXp} XP · Complete "${linked.title}"?`
+              : `Focus complete! +${state.timer.lastBonusXp} Focus XP earned.`
+          );
         }
       }
 
-      function setTimerPreset(mins) {
-        state.timer.durationMin = mins;
-        state.timer.remainingSec = mins * 60;
+      function setTimerDuration(mins) {
+        const clamped = Math.max(1, Math.min(180, Math.round(Number(mins) || 25)));
+        stopAmbientSound();
+        state.timer.durationMin = clamped;
+        state.timer.sessionMinutes = clamped;
+        state.timer.remainingSec = clamped * 60;
         state.timer.running = false;
         state.timer.endTime = null;
         state.timer.finishedMissionId = '';
+        state.timer.lastBonusXp = 0;
+        state.timer.xpAwarded = false;
         persistTimer();
         renderTimerUI();
       }
@@ -1361,41 +2081,54 @@
             : state.timer.remainingSec;
           state.timer.running = false;
           state.timer.endTime = null;
+          stopAmbientSound();
         } else {
           if (state.timer.remainingSec <= 0) {
             state.timer.remainingSec = state.timer.durationMin * 60;
+            state.timer.sessionMinutes = state.timer.durationMin;
           }
           state.timer.finishedMissionId = '';
+          state.timer.xpAwarded = false;
+          state.timer.lastBonusXp = 0;
           state.timer.running = true;
           state.timer.endTime = Date.now() + state.timer.remainingSec * 1000;
           ensureAudioCtx();
+          if (state.ambientMode !== 'off') {
+            startAmbientSound(state.ambientMode);
+          }
         }
         persistTimer();
         renderTimerUI();
       }
 
       function resetTimer() {
+        stopAmbientSound();
         state.timer.running = false;
         state.timer.endTime = null;
         state.timer.remainingSec = state.timer.durationMin * 60;
+        state.timer.sessionMinutes = state.timer.durationMin;
         state.timer.finishedMissionId = '';
+        state.timer.xpAwarded = false;
+        state.timer.lastBonusXp = 0;
         persistTimer();
         renderTimerUI();
       }
 
-      function loadMissionIntoTimer(id) {
+      function loadMissionIntoTimer(id, autoStart = false) {
         const m = state.missions.find(item => item.id === id && !item.completed);
         if (!m) return;
 
         state.timer.missionId = m.id;
         state.timer.finishedMissionId = '';
         if (!state.timer.running) {
-          const match = m.title.match(/\b(20|25|30)\s*min/i);
+          const match = m.title.match(/\b(\d{1,3})\s*min/i);
           if (match) {
-            const mins = Number(match[1]);
+            const mins = Math.max(1, Math.min(180, Number(match[1])));
             state.timer.durationMin = mins;
+            state.timer.sessionMinutes = mins;
             state.timer.remainingSec = mins * 60;
           }
+          state.timer.xpAwarded = false;
         }
         persistTimer();
 
@@ -1404,17 +2137,122 @@
           document.getElementById('timer-body').classList.remove('hidden');
           document.getElementById('timer-chevron').style.transform = 'rotate(0deg)';
         }
-        renderTimerUI();
+
+        if (autoStart && !state.timer.running) {
+          toggleTimerStartPause();
+        } else {
+          renderTimerUI();
+        }
+
         document.getElementById('focus-timer-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        showToast(state.timer.running ? 'Linked to active timer' : `Loaded (${state.timer.durationMin}m) in Focus Timer`);
+        if (!autoStart) {
+          showToast(state.timer.running ? 'Linked to active timer' : `Loaded (${state.timer.durationMin}m) in Focus Timer`);
+        }
       }
 
       // ---------- Rendering ----------
+      function renderCountdown() {
+        const pillText = document.getElementById('countdown-pill-text');
+        const target = parseDateKey(state.countdown.targetDate);
+        const today = new Date();
+        today.setHours(12, 0, 0, 0);
+        const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) {
+          pillText.textContent = `${state.countdown.title} · ${diffDays}d left`;
+        } else if (diffDays === 0) {
+          pillText.textContent = `${state.countdown.title} · Today!`;
+        } else {
+          pillText.textContent = `${state.countdown.title} · +${Math.abs(diffDays)}d`;
+        }
+      }
+
+      function renderUpNextBanner() {
+        const banner = document.getElementById('up-next-banner');
+        const todayMissions = getMissionsForDate(new Date());
+        if (todayMissions.length === 0) {
+          banner.classList.add('hidden');
+          state.upNextMissionId = '';
+          return;
+        }
+
+        const pending = todayMissions.filter(m => !m.completed);
+        const actionsWrap = document.getElementById('up-next-actions');
+        const labelEl = document.getElementById('up-next-label');
+        const etaEl = document.getElementById('up-next-eta');
+        const titleEl = document.getElementById('up-next-title');
+        const metaEl = document.getElementById('up-next-meta');
+
+        if (pending.length === 0) {
+          banner.classList.remove('hidden');
+          state.upNextMissionId = '';
+          labelEl.textContent = 'All Clear';
+          labelEl.className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400';
+          etaEl.textContent = '100%';
+          titleEl.textContent = 'All scheduled missions completed for today!';
+          metaEl.textContent = 'Great consistency — enjoy your win or add an extra challenge.';
+          actionsWrap.classList.add('hidden');
+          return;
+        }
+
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+
+        const timed = pending
+          .filter(m => m.time && m.time.includes(':'))
+          .map(m => {
+            const [h, min] = m.time.split(':').map(Number);
+            return { mission: m, totalMin: h * 60 + min };
+          })
+          .sort((a, b) => a.totalMin - b.totalMin);
+
+        let chosen = null;
+        let etaText = 'Anytime';
+        let isOverdue = false;
+
+        const upcoming = timed.find(t => t.totalMin >= nowMin);
+        if (upcoming) {
+          chosen = upcoming.mission;
+          const diff = upcoming.totalMin - nowMin;
+          if (diff === 0) {
+            etaText = 'Now!';
+          } else if (diff < 60) {
+            etaText = `in ${diff}m`;
+          } else {
+            const hrs = Math.floor(diff / 60);
+            const remM = diff % 60;
+            etaText = remM > 0 ? `in ${hrs}h ${remM}m` : `in ${hrs}h`;
+          }
+        } else if (timed.length > 0) {
+          chosen = timed[0].mission;
+          const late = nowMin - timed[0].totalMin;
+          isOverdue = true;
+          etaText = late < 60 ? `${late}m ago` : `${Math.floor(late / 60)}h ${late % 60}m ago`;
+        } else {
+          chosen = pending[0];
+        }
+
+        state.upNextMissionId = chosen.id;
+        banner.classList.remove('hidden');
+        actionsWrap.classList.remove('hidden');
+        labelEl.textContent = isOverdue ? 'Still Pending' : 'Up Next';
+        labelEl.className = isOverdue
+          ? 'text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400'
+          : 'text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400';
+        etaEl.textContent = etaText;
+        titleEl.textContent = chosen.title;
+
+        const pCfg = PRIORITY_CONFIG[chosen.priority] || PRIORITY_CONFIG.Normal;
+        const tStr = chosen.time ? `${formatTime12Hour(chosen.time)} · ` : '';
+        metaEl.textContent = `${tStr}${chosen.category} · ${pCfg.label} (+${pCfg.xp} XP)`;
+      }
+
       function renderStats() {
-        const total = state.missions.length;
-        const done = state.missions.filter(m => m.completed).length;
+        const todayMissions = getMissionsForDate(new Date());
+        const total = todayMissions.length;
+        const done = todayMissions.filter(m => m.completed).length;
         const pending = total - done;
         const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        const offDayCount = state.missions.length - total;
 
         document.getElementById('stat-ratio').textContent = `${done}/${total}`;
         document.getElementById('stat-percent').textContent = `${pct}%`;
@@ -1422,7 +2260,7 @@
         document.getElementById('stat-streak').textContent = state.streak;
         document.getElementById('stat-pending').textContent = pending;
         document.getElementById('stat-pending-msg').textContent =
-          total === 0 ? 'Add a mission' : pending === 0 ? 'All missions cleared!' : 'Stay locked in';
+          total === 0 ? 'Rest / off day' : pending === 0 ? 'All missions cleared!' : 'Stay locked in';
 
         // Streak Shield UI
         const todayKey = getDateKey();
@@ -1438,13 +2276,13 @@
         }
 
         const freezeBtn = document.getElementById('btn-freeze-today');
-        if (state.freeze.tokens > 0 && done === 0 && !todayFrozen) {
+        if (state.freeze.tokens > 0 && done === 0 && !todayFrozen && total > 0) {
           freezeBtn.classList.remove('hidden');
         } else {
           freezeBtn.classList.add('hidden');
         }
 
-        // XP & Rank calculation
+        // XP & Higher Ranks calculation
         document.getElementById('stat-xp').textContent = state.totalXp;
         let currentRank = RANKS[0];
         let nextRank = null;
@@ -1457,32 +2295,33 @@
         document.getElementById('stat-rank').textContent = currentRank.name;
         document.getElementById('stat-next-rank').textContent = nextRank
           ? `Next: ${nextRank.name} (${nextRank.min} XP)`
-          : 'Max Rank Achieved';
+          : 'Max Rank: Titan!';
 
         // Filter badge counts
         document.getElementById('count-all').textContent = total;
         document.getElementById('count-active').textContent = pending;
         document.getElementById('count-completed').textContent = done;
 
-        // Sort button label
+        const offDayTab = document.getElementById('tab-offday');
+        document.getElementById('count-offday').textContent = offDayCount;
+        if (offDayCount > 0) {
+          offDayTab.classList.remove('hidden');
+        } else {
+          offDayTab.classList.add('hidden');
+          if (state.statusFilter === 'offday') state.statusFilter = 'all';
+        }
+
         document.getElementById('sort-label').textContent =
           state.sortMode === 'time' ? 'Sort by Time' : 'Manual Order';
       }
 
-      function renderActivityStrip() {
-        const container = document.getElementById('activity-strip');
+      function renderHeatmap() {
+        const container = document.getElementById('activity-heatmap');
         container.innerHTML = '';
-        const days = [];
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date();
-          d.setHours(12, 0, 0, 0);
-          d.setDate(d.getDate() - i);
-          days.push(d);
-        }
-
         const todayKey = getDateKey();
         const todayEntry = state.history[todayKey] || { done: 0, total: 0 };
         const todayFrozen = state.freeze.frozenDates.includes(todayKey);
+
         const pill = document.getElementById('today-status-pill');
         if (todayFrozen) {
           pill.textContent = 'Shield active today';
@@ -1492,41 +2331,79 @@
           pill.textContent = 'Today active';
         }
 
-        days.forEach(d => {
+        let activeDays = 0;
+        for (let i = 29; i >= 0; i--) {
+          const d = new Date();
+          d.setHours(12, 0, 0, 0);
+          d.setDate(d.getDate() - i);
           const key = getDateKey(d);
-          const dayLabel = d.toLocaleDateString('en-US', { weekday: 'short' });
           const entry = state.history[key] || { done: 0, total: 0 };
           const isToday = key === todayKey;
           const isFrozen = state.freeze.frozenDates.includes(key);
           const pct = entry.total > 0 ? Math.round((entry.done / entry.total) * 100) : 0;
 
-          let dotClass = 'bg-slate-200 dark:bg-slate-800 border-transparent text-slate-400';
-          let inner = '';
-          let title = `${key}: ${entry.done}/${entry.total} completed (${pct}%)`;
+          if (entry.done > 0) activeDays++;
+
+          let tileClass = 'bg-slate-200/80 border-slate-300/50 text-slate-500 dark:bg-slate-800/80 dark:border-slate-700/50 dark:text-slate-400';
+          let content = `<span class="font-mono text-[10px] font-semibold">${d.getDate()}</span>`;
 
           if (entry.done > 0 && pct === 100) {
-            dotClass = 'bg-emerald-500 border-emerald-400 text-white shadow-sm shadow-emerald-500/30';
-            inner = `<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`;
+            tileClass = 'bg-emerald-500 border-emerald-300 text-white shadow-sm shadow-emerald-500/25';
+            content = `<span class="font-mono text-[10px] font-bold">${d.getDate()}</span>`;
+          } else if (entry.done > 0 && pct >= 50) {
+            tileClass = 'bg-emerald-500/60 border-emerald-400/60 text-white';
+            content = `<span class="font-mono text-[10px] font-bold">${d.getDate()}</span>`;
           } else if (entry.done > 0) {
-            dotClass = 'bg-cyan-500/20 border-cyan-500/50 text-cyan-600 dark:text-cyan-400';
-            inner = `<span class="font-mono text-[9px] font-bold">${entry.done}</span>`;
+            tileClass = 'bg-emerald-500/25 border-emerald-500/40 text-emerald-800 dark:text-emerald-200';
+            content = `<span class="font-mono text-[10px] font-bold">${d.getDate()}</span>`;
           } else if (isFrozen) {
-            dotClass = 'bg-sky-500/20 border-sky-400/60 text-sky-600 dark:text-sky-300';
-            inner = `<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25l7.5 3.375v5.625c0 4.97-3.168 9.212-7.5 10.5-4.332-1.288-7.5-5.53-7.5-10.5V5.625L12 2.25z"/></svg>`;
-            title = `${key}: Protected by Streak Freeze`;
+            tileClass = 'bg-sky-500/25 border-sky-400/60 text-sky-700 dark:text-sky-200';
+            content = `<span class="font-mono text-[10px] font-bold">${d.getDate()}</span>`;
           }
 
-          const cell = document.createElement('div');
-          cell.className = 'flex flex-col items-center gap-1.5';
-          cell.title = title;
-          cell.innerHTML = `
-            <span class="text-[10px] font-medium ${isToday ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400'}">${dayLabel}</span>
-            <div class="flex h-7 w-7 items-center justify-center rounded-lg border transition-all ${dotClass} ${isToday ? 'ring-2 ring-emerald-500/30 ring-offset-1 ring-offset-transparent' : ''}">
-              ${inner}
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = `${key}: ${isFrozen ? 'Shield Protected' : `${entry.done}/${entry.total} (${pct}%)`} — Click to inspect`;
+          btn.className = `flex h-8 sm:h-9 flex-col items-center justify-center rounded-lg border transition-transform hover:scale-105 cursor-pointer ${tileClass} ${isToday ? 'ring-2 ring-cyan-400 ring-offset-1 ring-offset-transparent' : ''}`;
+          btn.innerHTML = content;
+          btn.addEventListener('click', () => openDayInspector(key));
+          container.appendChild(btn);
+        }
+
+        document.getElementById('heatmap-summary').textContent = `${activeDays} active day${activeDays === 1 ? '' : 's'} in last 30`;
+      }
+
+      function renderBadges() {
+        const unlockedMap = state.badges.unlocked || {};
+        const count = BADGE_DEFS.filter(b => unlockedMap[b.id]).length;
+        document.getElementById('badges-count-pill').textContent = `${count}/${BADGE_DEFS.length} unlocked`;
+
+        const grid = document.getElementById('badges-grid');
+        grid.innerHTML = BADGE_DEFS.map(def => {
+          const unlockedDate = unlockedMap[def.id];
+          const isUnlocked = Boolean(unlockedDate);
+          return `
+            <div class="rounded-xl border p-2.5 text-center transition-all ${
+              isUnlocked
+                ? 'border-amber-500/40 bg-amber-500/10'
+                : 'border-slate-200 bg-slate-50/60 opacity-55 dark:border-slate-800 dark:bg-slate-900/50'
+            }">
+              <div class="text-xl leading-none ${isUnlocked ? '' : 'grayscale'}">${def.icon}</div>
+              <p class="mt-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(def.name)}</p>
+              <p class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">${isUnlocked ? escapeHtml(unlockedDate) : escapeHtml(def.desc)}</p>
             </div>
           `;
-          container.appendChild(cell);
-        });
+        }).join('');
+
+        const ladderEl = document.getElementById('rank-ladder');
+        ladderEl.innerHTML = RANKS.map(r => {
+          const reached = state.totalXp >= r.min;
+          return `<span class="rounded-md px-1.5 py-0.5 font-mono font-semibold ${
+            reached
+              ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+              : 'bg-slate-200/70 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+          }">${escapeHtml(r.name)} (${r.min})</span>`;
+        }).join('');
       }
 
       function renderWeeklyCategories() {
@@ -1559,11 +2436,9 @@
         }
 
         const summaryEl = document.getElementById('weekly-stats-summary');
-        if (weekTotal > 0) {
-          summaryEl.textContent = `${weekDone}/${weekTotal} (${Math.round((weekDone / weekTotal) * 100)}%)`;
-        } else {
-          summaryEl.textContent = 'Last 7 days';
-        }
+        summaryEl.textContent = weekTotal > 0
+          ? `${weekDone}/${weekTotal} (${Math.round((weekDone / weekTotal) * 100)}%)`
+          : 'Last 7 days';
 
         TRACKED_CATEGORIES.forEach(cat => {
           const { done, total } = totals[cat];
@@ -1611,9 +2486,10 @@
       function renderFilterTabs() {
         document.querySelectorAll('.status-tab').forEach(btn => {
           const isActive = btn.dataset.status === state.statusFilter;
-          btn.className = isActive
+          const hiddenClass = btn.id === 'tab-offday' && btn.classList.contains('hidden') ? ' hidden' : '';
+          btn.className = (isActive
             ? 'status-tab rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white transition-all cursor-pointer'
-            : 'status-tab rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-all cursor-pointer';
+            : 'status-tab rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-all cursor-pointer') + hiddenClass;
         });
 
         const pillsEl = document.getElementById('category-pills');
@@ -1638,6 +2514,7 @@
         const listEl = document.getElementById('mission-list');
         const emptyEl = document.getElementById('empty-state');
         const visible = getFilteredMissions();
+        const isOffDayView = state.statusFilter === 'offday';
 
         listEl.innerHTML = '';
 
@@ -1651,8 +2528,14 @@
           const card = document.createElement('article');
           const pCfg = PRIORITY_CONFIG[m.priority] || PRIORITY_CONFIG.Normal;
           const catStyle = CATEGORY_STYLES[m.category] || CATEGORY_STYLES.Personal;
+          const daysLabel = formatDaysLabel(m.days);
+          const subtasks = Array.isArray(m.subtasks) ? m.subtasks : [];
+          const subDone = subtasks.filter(st => st.done).length;
+          const subTotal = subtasks.length;
+          const subOpen = Boolean(state.expandedSubtasks[m.id]);
 
           if (state.editingId === m.id) {
+            const preset = getDaysPreset(state.editCustomDays);
             card.className = 'glass-card task-enter rounded-2xl p-4 border-cyan-500/40 ring-1 ring-cyan-500/20';
             card.innerHTML = `
               <div class="space-y-3">
@@ -1678,14 +2561,42 @@
                     <option value="Normal" ${m.priority === 'Normal' ? 'selected' : ''}>Normal</option>
                     <option value="Low" ${m.priority === 'Low' ? 'selected' : ''}>Low</option>
                   </select>
-                  <div class="ml-auto flex items-center gap-1.5">
-                    <button type="button" data-action="cancel-edit" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
-                    <button type="button" data-action="save-edit" data-id="${m.id}" class="rounded-lg bg-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-cyan-400 cursor-pointer">Save</button>
-                  </div>
+                  <select id="edit-repeat-${m.id}" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <option value="daily" ${preset === 'daily' ? 'selected' : ''}>Every day</option>
+                    <option value="monsat" ${preset === 'monsat' ? 'selected' : ''}>Mon–Sat</option>
+                    <option value="weekdays" ${preset === 'weekdays' ? 'selected' : ''}>Weekdays (Mon–Fri)</option>
+                    <option value="weekends" ${preset === 'weekends' ? 'selected' : ''}>Weekends (Sat–Sun)</option>
+                    <option value="custom" ${preset === 'custom' ? 'selected' : ''}>Custom days...</option>
+                  </select>
+                </div>
+                <div id="edit-custom-days-wrap-${m.id}" class="${preset === 'custom' ? 'flex' : 'hidden'} flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">Days:</span>
+                  <div id="edit-custom-days-btns-${m.id}" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5">
+                  <button type="button" data-action="cancel-edit" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                  <button type="button" data-action="save-edit" data-id="${m.id}" class="rounded-lg bg-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-cyan-400 cursor-pointer">Save</button>
                 </div>
               </div>
             `;
             listEl.appendChild(card);
+
+            const repeatSel = card.querySelector(`#edit-repeat-${m.id}`);
+            const customWrap = card.querySelector(`#edit-custom-days-wrap-${m.id}`);
+            const customBtns = card.querySelector(`#edit-custom-days-btns-${m.id}`);
+            renderDayToggleButtons(customBtns, state.editCustomDays, (nextDays) => {
+              state.editCustomDays = nextDays;
+            });
+            repeatSel.addEventListener('change', () => {
+              if (repeatSel.value === 'custom') {
+                customWrap.classList.remove('hidden');
+                customWrap.classList.add('flex');
+              } else {
+                customWrap.classList.add('hidden');
+                customWrap.classList.remove('flex');
+                state.editCustomDays = presetToDays(repeatSel.value, state.editCustomDays);
+              }
+            });
 
             const titleInput = card.querySelector(`#edit-title-${m.id}`);
             setTimeout(() => titleInput.focus(), 10);
@@ -1705,33 +2616,39 @@
           }
 
           card.className = `glass-card task-enter group rounded-2xl p-3.5 sm:p-4 transition-all duration-200 ${
-            m.completed
-              ? 'opacity-70 border-emerald-500/20'
-              : 'hover:border-slate-300 dark:hover:border-slate-700'
+            isOffDayView
+              ? 'opacity-75 border-dashed border-slate-300 dark:border-slate-700'
+              : m.completed
+                ? 'opacity-70 border-emerald-500/20'
+                : 'hover:border-slate-300 dark:hover:border-slate-700'
           }`;
 
           const formattedTime = formatTime12Hour(m.time);
 
           card.innerHTML = `
             <div class="flex items-start gap-3 sm:items-center">
-              <button
-                type="button"
-                data-action="toggle"
-                aria-label="${m.completed ? 'Mark mission as incomplete' : 'Mark mission as complete'}"
-                class="mt-0.5 sm:mt-0 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 cursor-pointer ${
-                  m.completed
-                    ? 'border-emerald-500 bg-emerald-500 text-white shadow-md shadow-emerald-500/25 animate-check'
-                    : 'border-slate-300 bg-transparent hover:border-emerald-500 dark:border-slate-600 dark:hover:border-emerald-400'
-                }"
-              >
-                ${m.completed ? `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>` : ''}
-              </button>
+              ${isOffDayView ? `
+                <div class="mt-0.5 sm:mt-0 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-slate-400 text-[10px] font-bold text-slate-400" title="Not scheduled for today">—</div>
+              ` : `
+                <button
+                  type="button"
+                  data-action="toggle"
+                  aria-label="${m.completed ? 'Mark mission as incomplete' : 'Mark mission as complete'}"
+                  class="mt-0.5 sm:mt-0 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 cursor-pointer ${
+                    m.completed
+                      ? 'border-emerald-500 bg-emerald-500 text-white shadow-md shadow-emerald-500/25 animate-check'
+                      : 'border-slate-300 bg-transparent hover:border-emerald-500 dark:border-slate-600 dark:hover:border-emerald-400'
+                  }"
+                >
+                  ${m.completed ? `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>` : ''}
+                </button>
+              `}
 
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   ${formattedTime ? `<span class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700 tabular-nums dark:bg-slate-800 dark:text-slate-300">${formattedTime}</span>` : ''}
                   <p class="text-sm sm:text-[15px] font-semibold break-words transition-all ${
-                    m.completed
+                    m.completed && !isOffDayView
                       ? 'line-through text-slate-400 dark:text-slate-500'
                       : 'text-slate-800 dark:text-slate-100'
                   }">${escapeHtml(m.title)}</p>
@@ -1744,11 +2661,28 @@
                     <span class="h-1.5 w-1.5 rounded-full ${pCfg.dot}"></span>
                     ${pCfg.label} · +${pCfg.xp} XP
                   </span>
+                  ${daysLabel ? `<span class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(daysLabel)}</span>` : ''}
+                  ${isOffDayView ? `<span class="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">Off today</span>` : ''}
+                  ${subTotal > 0 ? `
+                    <button type="button" data-action="toggle-subtasks" class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 hover:border-cyan-500/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer">
+                      <span>${subDone}/${subTotal} steps</span>
+                    </button>
+                  ` : ''}
                 </div>
+                ${subTotal > 0 && !subOpen ? `
+                  <div class="mt-1.5 h-1 w-28 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div class="h-full rounded-full bg-cyan-500 transition-all" style="width: ${Math.round((subDone / subTotal) * 100)}%"></div>
+                  </div>
+                ` : ''}
               </div>
 
               <div class="flex items-center gap-0.5 shrink-0">
-                ${!m.completed ? `
+                <button type="button" data-action="toggle-subtasks" aria-label="Manage checklist steps" title="Checklist steps" class="rounded-lg p-1.5 ${subOpen ? 'text-cyan-500 bg-cyan-500/10' : 'text-slate-400'} hover:bg-slate-100 hover:text-cyan-600 dark:hover:bg-slate-800 dark:hover:text-cyan-400 cursor-pointer">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                </button>
+                ${!m.completed && !isOffDayView ? `
                   <button type="button" data-action="focus" aria-label="Start focus timer for this mission" title="Focus Timer" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-emerald-600 dark:hover:bg-slate-800 dark:hover:text-emerald-400 cursor-pointer">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1775,17 +2709,74 @@
                 </button>
               </div>
             </div>
+
+            <!-- Feature 6: Expandable Subtasks Drawer -->
+            ${subOpen ? `
+              <div class="mt-3 ml-10 space-y-2 border-t border-slate-200/70 pt-2.5 dark:border-slate-800/80">
+                ${subtasks.length > 0 ? subtasks.map(st => `
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <button type="button" data-action="toggle-subtask" data-sub-id="${st.id}" class="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer">
+                      <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded border ${st.done ? 'border-cyan-500 bg-cyan-500 text-white' : 'border-slate-300 dark:border-slate-600'}">
+                        ${st.done ? `<svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>` : ''}
+                      </span>
+                      <span class="truncate ${st.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(st.text)}</span>
+                    </button>
+                    <button type="button" data-action="delete-subtask" data-sub-id="${st.id}" aria-label="Remove step" class="rounded p-1 text-slate-400 hover:text-rose-500 cursor-pointer">
+                      <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                `).join('') : `<p class="text-[11px] text-slate-400">Add mini steps for this mission below.</p>`}
+                <form data-action="add-subtask-form" class="flex items-center gap-1.5 pt-1">
+                  <input
+                    type="text"
+                    maxlength="100"
+                    placeholder="Add a sub-step..."
+                    class="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-800 placeholder-slate-400 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100"
+                  />
+                  <button type="submit" class="rounded-lg bg-cyan-500/20 px-2.5 py-1 text-[11px] font-semibold text-cyan-700 hover:bg-cyan-500/30 dark:text-cyan-300 cursor-pointer">Add</button>
+                </form>
+              </div>
+            ` : ''}
           `;
 
-          card.querySelector('[data-action="toggle"]').addEventListener('click', () => toggleMission(m.id));
+          const toggleBtn = card.querySelector('[data-action="toggle"]');
+          if (toggleBtn) toggleBtn.addEventListener('click', () => toggleMission(m.id));
+
+          card.querySelectorAll('[data-action="toggle-subtasks"]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.expandedSubtasks[m.id] = !state.expandedSubtasks[m.id];
+              renderMissions();
+            });
+          });
+
+          card.querySelectorAll('[data-action="toggle-subtask"]').forEach(btn => {
+            btn.addEventListener('click', () => toggleSubtask(m.id, btn.dataset.subId));
+          });
+
+          card.querySelectorAll('[data-action="delete-subtask"]').forEach(btn => {
+            btn.addEventListener('click', () => deleteSubtask(m.id, btn.dataset.subId));
+          });
+
+          const addSubForm = card.querySelector('[data-action="add-subtask-form"]');
+          if (addSubForm) {
+            addSubForm.addEventListener('submit', (e) => {
+              e.preventDefault();
+              const inp = addSubForm.querySelector('input');
+              const text = inp.value.trim();
+              if (!text) return;
+              addSubtask(m.id, text);
+            });
+          }
+
           card.querySelector('[data-action="edit"]').addEventListener('click', () => {
             state.editingId = m.id;
+            state.editCustomDays = normalizeDays(m.days);
             renderMissions();
           });
           card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteMission(m.id));
 
           const focusBtn = card.querySelector('[data-action="focus"]');
-          if (focusBtn) focusBtn.addEventListener('click', () => loadMissionIntoTimer(m.id));
+          if (focusBtn) focusBtn.addEventListener('click', () => loadMissionIntoTimer(m.id, false));
 
           const upBtn = card.querySelector('[data-action="move-up"]');
           const downBtn = card.querySelector('[data-action="move-down"]');
@@ -1797,8 +2788,11 @@
       }
 
       function renderAll() {
+        renderCountdown();
+        renderUpNextBanner();
         renderStats();
-        renderActivityStrip();
+        renderHeatmap();
+        renderBadges();
         renderWeeklyCategories();
         renderTimerUI();
         renderFilterTabs();
@@ -1806,13 +2800,14 @@
         renderPastNotes();
       }
 
-      // ---------- Actions ----------
+      // ---------- Mission & Subtask Actions ----------
       function addMission(e) {
         e.preventDefault();
         const titleInput = document.getElementById('mission-title-input');
         const timeInput = document.getElementById('mission-time-input');
         const catInput = document.getElementById('mission-category-input');
         const priInput = document.getElementById('mission-priority-input');
+        const repeatInput = document.getElementById('mission-repeat-input');
         const errEl = document.getElementById('form-error');
 
         const title = titleInput.value.trim();
@@ -1823,21 +2818,24 @@
         }
         errEl.classList.add('hidden');
 
-        state.missions.push({
+        const days = presetToDays(repeatInput.value, state.addCustomDays);
+        state.missions.push(sanitizeMission({
           id: generateId(),
           title,
           time: timeInput.value || '',
           category: catInput.value,
           priority: priInput.value,
+          days,
+          subtasks: [],
           completed: false,
           createdAt: Date.now()
-        });
+        }));
 
         titleInput.value = '';
         timeInput.value = '';
         saveMissions();
         renderAll();
-        showToast('Mission added');
+        showToast(isMissionScheduledOn({ days }) ? 'Mission added' : 'Mission saved under Off-day tab');
       }
 
       function toggleMission(id) {
@@ -1870,15 +2868,48 @@
         saveMissions();
         renderAll();
 
+        const todayMissions = getMissionsForDate(new Date());
         if (
           mission.completed &&
-          state.missions.length > 0 &&
-          state.missions.every(m => m.completed)
+          todayMissions.length > 0 &&
+          todayMissions.every(m => m.completed)
         ) {
           playFanfareSound();
           triggerConfetti();
           showToast('100% Missions Cleared! Outstanding work.');
         }
+      }
+
+      function addSubtask(missionId, text) {
+        const mission = state.missions.find(m => m.id === missionId);
+        if (!mission) return;
+        if (!Array.isArray(mission.subtasks)) mission.subtasks = [];
+        mission.subtasks.push({ id: generateId('st'), text: text.slice(0, 100), done: false });
+        state.expandedSubtasks[missionId] = true;
+        saveMissions();
+        renderMissions();
+      }
+
+      function toggleSubtask(missionId, subId) {
+        const mission = state.missions.find(m => m.id === missionId);
+        if (!mission || !Array.isArray(mission.subtasks)) return;
+        const st = mission.subtasks.find(s => s.id === subId);
+        if (!st) return;
+        st.done = !st.done;
+        playCheckSound(st.done, true);
+        saveMissions();
+        renderMissions();
+        if (st.done && mission.subtasks.length > 0 && mission.subtasks.every(s => s.done) && !mission.completed) {
+          showToast('All sub-steps done! Tick main mission to claim XP.');
+        }
+      }
+
+      function deleteSubtask(missionId, subId) {
+        const mission = state.missions.find(m => m.id === missionId);
+        if (!mission || !Array.isArray(mission.subtasks)) return;
+        mission.subtasks = mission.subtasks.filter(s => s.id !== subId);
+        saveMissions();
+        renderMissions();
       }
 
       function saveEdit(id) {
@@ -1888,10 +2919,12 @@
         const newTitle = document.getElementById(`edit-title-${id}`).value.trim();
         if (!newTitle) return;
 
+        const repeatVal = document.getElementById(`edit-repeat-${id}`).value;
         mission.title = newTitle;
         mission.time = document.getElementById(`edit-time-${id}`).value || '';
         mission.category = document.getElementById(`edit-cat-${id}`).value;
         mission.priority = document.getElementById(`edit-pri-${id}`).value;
+        mission.days = presetToDays(repeatVal, state.editCustomDays);
 
         state.editingId = null;
         saveMissions();
@@ -1921,19 +2954,34 @@
       }
 
       function copyChecklist() {
-        const sorted = getSortedMissions(state.missions);
+        const sorted = getSortedMissions(getMissionsForDate(new Date()));
         if (sorted.length === 0) {
-          showToast('No missions to copy');
+          showToast('No missions scheduled for today');
           return;
         }
         const dateHeader = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
         const lines = sorted.map(m => {
           const check = m.completed ? '[x]' : '[ ]';
           const time = m.time ? `${formatTime12Hour(m.time)} — ` : '';
-          return `- ${check} ${time}${m.title} (${m.category})`;
+          const subLines = Array.isArray(m.subtasks) && m.subtasks.length > 0
+            ? '\n' + m.subtasks.map(st => `  - ${st.done ? '[x]' : '[ ]'} ${st.text}`).join('\n')
+            : '';
+          return `- ${check} ${time}${m.title} (${m.category})${subLines}`;
         });
         const text = `### Daily Mission HQ (${dateHeader})\n` + lines.join('\n');
 
+        copyTextFallback(text, 'Checklist copied as Markdown!');
+      }
+
+      function copyTextFallback(text, successMsg) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => legacyCopy(text, successMsg));
+        } else {
+          legacyCopy(text, successMsg);
+        }
+      }
+
+      function legacyCopy(text, successMsg) {
         const textarea = document.createElement('textarea');
         textarea.value = text;
         textarea.style.position = 'fixed';
@@ -1942,17 +2990,206 @@
         textarea.select();
         try {
           document.execCommand('copy');
-          showToast('Checklist copied as Markdown!');
+          showToast(successMsg);
         } catch {
-          showToast('Could not copy checklist');
+          showToast('Could not copy text');
         }
         document.body.removeChild(textarea);
+      }
+
+      // ---------- Backup Export / Import ----------
+      function buildBackupPayload() {
+        return {
+          app: 'daily-mission-hq',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          data: {
+            missions: state.missions,
+            history: state.history,
+            note: state.note,
+            notesHistory: state.notesHistory,
+            streak: state.streak,
+            totalXp: state.totalXp,
+            lastActiveDate: state.lastActiveDate,
+            freeze: state.freeze,
+            countdown: state.countdown,
+            focusStats: state.focusStats,
+            badges: state.badges,
+            theme: state.theme,
+            soundEnabled: state.soundEnabled,
+            sortMode: state.sortMode
+          }
+        };
+      }
+
+      function exportBackupFile() {
+        const json = JSON.stringify(buildBackupPayload(), null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `daily-mission-hq-backup-${getDateKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup downloaded!');
+      }
+
+      function applyImportedBackup(rawText) {
+        const errEl = document.getElementById('import-error');
+        errEl.classList.add('hidden');
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch {
+          errEl.textContent = 'Invalid JSON format';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const payload = parsed?.data && Array.isArray(parsed.data.missions)
+          ? parsed.data
+          : (Array.isArray(parsed?.missions) ? parsed : null);
+
+        if (!payload) {
+          errEl.textContent = 'Missing Daily Mission HQ data';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        openConfirm(
+          'Restore Backup?',
+          `Replace current data with backup (${payload.missions.length} missions)? This cannot be undone.`,
+          'Restore',
+          () => {
+            state.missions = payload.missions.map(sanitizeMission).filter(Boolean);
+            state.history = payload.history && typeof payload.history === 'object' ? payload.history : {};
+            state.note = typeof payload.note === 'string' ? payload.note : '';
+            state.notesHistory = payload.notesHistory && typeof payload.notesHistory === 'object' ? payload.notesHistory : {};
+            state.totalXp = Math.max(0, Number(payload.totalXp) || 0);
+            state.lastActiveDate = typeof payload.lastActiveDate === 'string' ? payload.lastActiveDate : getDateKey();
+            state.freeze = {
+              tokens: Math.max(0, Math.min(MAX_FREEZE_TOKENS, Number(payload.freeze?.tokens) || 0)),
+              lastMilestone: Math.max(0, Number(payload.freeze?.lastMilestone) || 0),
+              frozenDates: Array.isArray(payload.freeze?.frozenDates) ? payload.freeze.frozenDates.filter(d => typeof d === 'string') : []
+            };
+            if (payload.countdown?.targetDate) {
+              state.countdown = {
+                title: String(payload.countdown.title || 'Winter Arc').slice(0, 32),
+                targetDate: String(payload.countdown.targetDate)
+              };
+            }
+            if (payload.focusStats && typeof payload.focusStats === 'object') {
+              state.focusStats = {
+                totalMinutes: Math.max(0, Number(payload.focusStats.totalMinutes) || 0),
+                sessions: Math.max(0, Number(payload.focusStats.sessions) || 0),
+                daily: payload.focusStats.daily && typeof payload.focusStats.daily === 'object' ? payload.focusStats.daily : {}
+              };
+            }
+            if (payload.badges && typeof payload.badges === 'object') {
+              state.badges = {
+                unlocked: payload.badges.unlocked && typeof payload.badges.unlocked === 'object' ? payload.badges.unlocked : {},
+                bestStreak: Math.max(0, Number(payload.badges.bestStreak) || 0)
+              };
+            }
+            if (payload.theme === 'light' || payload.theme === 'dark') state.theme = payload.theme;
+            if (typeof payload.soundEnabled === 'boolean') state.soundEnabled = payload.soundEnabled;
+            if (payload.sortMode === 'time' || payload.sortMode === 'manual') state.sortMode = payload.sortMode;
+
+            safeSetJSON(STORAGE_KEYS.initialized, true);
+            safeSetJSON(STORAGE_KEYS.missions, state.missions);
+            safeSetJSON(STORAGE_KEYS.history, state.history);
+            safeSetJSON(STORAGE_KEYS.note, state.note);
+            safeSetJSON(STORAGE_KEYS.notesHistory, state.notesHistory);
+            safeSetJSON(STORAGE_KEYS.xp, state.totalXp);
+            safeSetJSON(STORAGE_KEYS.lastActiveDate, state.lastActiveDate);
+            safeSetJSON(STORAGE_KEYS.freeze, state.freeze);
+            safeSetJSON(STORAGE_KEYS.countdown, state.countdown);
+            safeSetJSON(STORAGE_KEYS.focusStats, state.focusStats);
+            safeSetJSON(STORAGE_KEYS.badges, state.badges);
+            safeSetJSON(STORAGE_KEYS.theme, state.theme);
+            safeSetJSON(STORAGE_KEYS.sound, state.soundEnabled);
+            safeSetJSON(STORAGE_KEYS.sortMode, state.sortMode);
+
+            document.getElementById('daily-note-textarea').value = state.note;
+            applyTheme();
+            updateSoundIcon();
+            syncTodayHistory();
+            evaluateBadges(false);
+            document.getElementById('import-modal').classList.add('hidden');
+            document.getElementById('import-json-textarea').value = '';
+            document.getElementById('import-file-input').value = '';
+            renderAll();
+            showToast('Backup restored successfully!');
+          }
+        );
       }
 
       // ---------- Event Listeners ----------
       function bindEvents() {
         document.getElementById('add-mission-form').addEventListener('submit', addMission);
 
+        // Add form repeat schedule custom day buttons
+        const repeatSelect = document.getElementById('mission-repeat-input');
+        const customDaysWrap = document.getElementById('mission-custom-days-wrap');
+        const customDaysBtns = document.getElementById('mission-custom-days-btns');
+        renderDayToggleButtons(customDaysBtns, state.addCustomDays, (next) => {
+          state.addCustomDays = next;
+        });
+        repeatSelect.addEventListener('change', () => {
+          if (repeatSelect.value === 'custom') {
+            customDaysWrap.classList.remove('hidden');
+            customDaysWrap.classList.add('flex');
+          } else {
+            customDaysWrap.classList.add('hidden');
+            customDaysWrap.classList.remove('flex');
+          }
+        });
+
+        // Up Next actions
+        document.getElementById('up-next-done-btn').addEventListener('click', () => {
+          if (state.upNextMissionId) toggleMission(state.upNextMissionId);
+        });
+        document.getElementById('up-next-timer-btn').addEventListener('click', () => {
+          if (state.upNextMissionId) loadMissionIntoTimer(state.upNextMissionId, true);
+        });
+
+        // Countdown modal
+        document.getElementById('countdown-pill-btn').addEventListener('click', () => {
+          document.getElementById('countdown-title-input').value = state.countdown.title;
+          document.getElementById('countdown-date-input').value = state.countdown.targetDate;
+          document.getElementById('countdown-modal').classList.remove('hidden');
+        });
+        document.getElementById('countdown-cancel-btn').addEventListener('click', () => {
+          document.getElementById('countdown-modal').classList.add('hidden');
+        });
+        document.getElementById('countdown-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'countdown-modal') document.getElementById('countdown-modal').classList.add('hidden');
+        });
+        document.getElementById('countdown-save-btn').addEventListener('click', () => {
+          const title = document.getElementById('countdown-title-input').value.trim() || 'Winter Arc';
+          const targetDate = document.getElementById('countdown-date-input').value;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) {
+            showToast('Please select a valid date');
+            return;
+          }
+          state.countdown = { title: title.slice(0, 32), targetDate };
+          safeSetJSON(STORAGE_KEYS.countdown, state.countdown);
+          document.getElementById('countdown-modal').classList.add('hidden');
+          renderCountdown();
+          showToast('Countdown updated!');
+        });
+
+        // Day inspector modal
+        document.getElementById('inspector-close-btn').addEventListener('click', () => {
+          document.getElementById('day-inspector-modal').classList.add('hidden');
+        });
+        document.getElementById('day-inspector-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'day-inspector-modal') document.getElementById('day-inspector-modal').classList.add('hidden');
+        });
+
+        // Header toggles
         document.getElementById('theme-toggle-btn').addEventListener('click', () => {
           state.theme = state.theme === 'dark' ? 'light' : 'dark';
           safeSetJSON(STORAGE_KEYS.theme, state.theme);
@@ -1999,6 +3236,13 @@
           );
         });
 
+        // Badges drawer toggle
+        document.getElementById('badges-toggle-btn').addEventListener('click', () => {
+          state.badgesOpen = !state.badgesOpen;
+          document.getElementById('badges-body').classList.toggle('hidden', !state.badgesOpen);
+          document.getElementById('badges-chevron').style.transform = state.badgesOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+        });
+
         // Weekly Category Stats toggle
         document.getElementById('weekly-stats-toggle-btn').addEventListener('click', () => {
           state.weeklyStatsOpen = !state.weeklyStatsOpen;
@@ -2014,9 +3258,28 @@
         });
 
         document.querySelectorAll('.timer-preset-btn').forEach(btn => {
-          btn.addEventListener('click', () => setTimerPreset(Number(btn.dataset.mins)));
+          btn.addEventListener('click', () => setTimerDuration(Number(btn.dataset.mins)));
         });
 
+        document.getElementById('timer-custom-set-btn').addEventListener('click', () => {
+          const inp = document.getElementById('timer-custom-mins');
+          const val = Number(inp.value);
+          if (!val || val < 1 || val > 180) {
+            showToast('Enter 1 to 180 minutes');
+            return;
+          }
+          setTimerDuration(val);
+          inp.value = '';
+          showToast(`Timer set to ${Math.round(val)} minutes`);
+        });
+        document.getElementById('timer-custom-mins').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('timer-custom-set-btn').click();
+          }
+        });
+
+        document.getElementById('ambient-sound-btn').addEventListener('click', cycleAmbientSound);
         document.getElementById('timer-start-pause-btn').addEventListener('click', toggleTimerStartPause);
         document.getElementById('timer-reset-btn').addEventListener('click', resetTimer);
 
@@ -2027,25 +3290,21 @@
 
         document.getElementById('timer-complete-mission-btn').addEventListener('click', () => {
           const targetId = state.timer.finishedMissionId;
-          if (targetId) {
-            toggleMission(targetId);
-          }
+          if (targetId) toggleMission(targetId);
           resetTimer();
         });
 
-        document.getElementById('timer-dismiss-banner-btn').addEventListener('click', () => {
-          resetTimer();
-        });
+        document.getElementById('timer-dismiss-banner-btn').addEventListener('click', resetTimer);
 
         // Utility buttons
         document.getElementById('btn-new-day').addEventListener('click', () => {
           openConfirm(
             'Start a New Day?',
-            'Your completion progress will remain saved in the 7-day log, and all mission checkboxes will be reset so you can run your routine again.',
+            'Your completion progress stays saved in the 30-day heatmap, and all mission & subtask checkboxes will be reset.',
             'Reset Ticks',
             () => {
               syncTodayHistory();
-              state.missions.forEach(m => { m.completed = false; });
+              resetAllMissionTicks();
               safeSetJSON(STORAGE_KEYS.missions, state.missions);
               renderAll();
               showToast('Ready for a fresh day!');
@@ -2053,20 +3312,54 @@
           );
         });
 
+        document.getElementById('btn-export-backup').addEventListener('click', exportBackupFile);
+        document.getElementById('btn-import-backup').addEventListener('click', () => {
+          document.getElementById('import-error').classList.add('hidden');
+          document.getElementById('import-modal').classList.remove('hidden');
+        });
+        document.getElementById('import-close-btn').addEventListener('click', () => {
+          document.getElementById('import-modal').classList.add('hidden');
+        });
+        document.getElementById('import-cancel-btn').addEventListener('click', () => {
+          document.getElementById('import-modal').classList.add('hidden');
+        });
+        document.getElementById('import-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'import-modal') document.getElementById('import-modal').classList.add('hidden');
+        });
+        document.getElementById('export-copy-json-btn').addEventListener('click', () => {
+          copyTextFallback(JSON.stringify(buildBackupPayload()), 'Backup JSON copied!');
+        });
+        document.getElementById('import-apply-btn').addEventListener('click', () => {
+          const fileInput = document.getElementById('import-file-input');
+          const textInput = document.getElementById('import-json-textarea');
+          if (fileInput.files && fileInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = () => applyImportedBackup(String(reader.result || ''));
+            reader.readAsText(fileInput.files[0]);
+          } else if (textInput.value.trim()) {
+            applyImportedBackup(textInput.value.trim());
+          } else {
+            const errEl = document.getElementById('import-error');
+            errEl.textContent = 'Select a file or paste backup JSON';
+            errEl.classList.remove('hidden');
+          }
+        });
+
         document.getElementById('btn-copy-checklist').addEventListener('click', copyChecklist);
 
         document.getElementById('btn-clear-completed').addEventListener('click', () => {
-          const count = state.missions.filter(m => m.completed).length;
+          const count = getMissionsForDate(new Date()).filter(m => m.completed).length;
           if (count === 0) {
-            showToast('No completed missions to clear');
+            showToast('No completed missions today');
             return;
           }
           openConfirm(
             'Clear Completed Missions?',
-            `Remove ${count} completed mission${count > 1 ? 's' : ''} from your list?`,
+            `Remove ${count} completed mission${count > 1 ? 's' : ''} from your list permanently?`,
             'Clear',
             () => {
-              state.missions = state.missions.filter(m => !m.completed);
+              const today = new Date();
+              state.missions = state.missions.filter(m => !(isMissionScheduledOn(m, today) && m.completed));
               saveMissions();
               renderAll();
               showToast('Completed missions cleared');
@@ -2080,12 +3373,14 @@
             'This will append the 7 Winter Arc starter routine missions to your list.',
             'Load Routine',
             () => {
-              const newItems = STARTER_MISSIONS.map(m => ({
+              const newItems = STARTER_MISSIONS.map(m => sanitizeMission({
                 id: generateId(),
                 title: m.title,
                 time: m.time,
                 category: m.category,
                 priority: m.priority,
+                days: m.days,
+                subtasks: [],
                 completed: false,
                 createdAt: Date.now()
               }));
@@ -2130,7 +3425,6 @@
           }, 300);
         });
 
-        // Refresh timer/rollover when returning to tab
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden) {
             updateClock();
@@ -2138,10 +3432,12 @@
           }
         });
 
-        // Global Escape to close modal or edit mode
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             closeConfirm();
+            document.getElementById('day-inspector-modal').classList.add('hidden');
+            document.getElementById('countdown-modal').classList.add('hidden');
+            document.getElementById('import-modal').classList.add('hidden');
             if (state.editingId) {
               state.editingId = null;
               renderMissions();
